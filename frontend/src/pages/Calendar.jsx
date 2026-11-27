@@ -45,10 +45,10 @@ const filters = [
 ];
 
 const typeStyle = {
-  meeting: 'border-sky-300/25 bg-sky-400/[0.08] text-sky-100',
-  deadline: 'border-rose-300/25 bg-rose-400/[0.08] text-rose-100',
-  milestone: 'border-violet-300/25 bg-violet-400/[0.08] text-violet-100',
-  hackathon: 'border-gold-300/30 bg-gold-400/[0.1] text-gold-100',
+  meeting: 'border-steel-300/25 bg-steel-300/[0.06] text-steel-100',
+  deadline: 'border-accent-300/30 bg-accent-400/[0.1] text-accent-100',
+  milestone: 'border-steel-300/20 bg-steel-300/[0.1] text-steel-200',
+  hackathon: 'border-accent-300/30 bg-accent-400/[0.1] text-accent-100',
   team: 'border-steel-300/20 bg-steel-300/[0.07] text-steel-100',
 };
 
@@ -293,7 +293,7 @@ export default function Calendar() {
           </p>
         </div>
         {isAdmin && (
-          <button type="button" className="btn btn-gold" onClick={openNewEvent}>
+          <button type="button" className="btn btn-primary" onClick={openNewEvent}>
             <Plus size={16} aria-hidden="true" /> Add event
           </button>
         )}
@@ -311,8 +311,8 @@ export default function Calendar() {
           <div className="min-w-0 p-3 sm:p-4">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="gold-bg grid size-9 shrink-0 place-items-center rounded-lg border border-gold-200/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_8px_16px_-10px_rgba(228,191,74,0.75)]">
-                  <CalendarDays size={17} className="text-royal-950" aria-hidden="true" />
+                <span className="accent-bg grid size-9 shrink-0 place-items-center rounded-lg border border-accent-200/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_8px_16px_-10px_rgba(228,191,74,0.75)]">
+                  <CalendarDays size={17} className="text-white" aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="font-display text-lg font-semibold text-steel-100 sm:text-xl">{monthTitle(month)}</h2>
@@ -322,16 +322,16 @@ export default function Calendar() {
               <div className="flex items-center gap-1.5">
                 <button type="button" className="btn btn-ghost px-2.5 py-1.5 text-xs" onClick={goToToday}>Today</button>
                 <div className="flex overflow-hidden rounded-lg border border-steel-300/20">
-                  <button type="button" className="p-2 text-steel-200 transition hover:bg-steel-300/10 hover:text-gold-200" aria-label="Previous month" onClick={() => changeMonth(-1)}><ArrowLeft size={16} aria-hidden="true" /></button>
+                  <button type="button" className="p-2 text-steel-200 transition hover:bg-steel-300/10 hover:text-accent-200" aria-label="Previous month" onClick={() => changeMonth(-1)}><ArrowLeft size={16} aria-hidden="true" /></button>
                   <span className="w-px bg-steel-300/15" />
-                  <button type="button" className="p-2 text-steel-200 transition hover:bg-steel-300/10 hover:text-gold-200" aria-label="Next month" onClick={() => changeMonth(1)}><ArrowRight size={16} aria-hidden="true" /></button>
+                  <button type="button" className="p-2 text-steel-200 transition hover:bg-steel-300/10 hover:text-accent-200" aria-label="Next month" onClick={() => changeMonth(1)}><ArrowRight size={16} aria-hidden="true" /></button>
                 </div>
               </div>
             </div>
 
             <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label="Filter calendar items">
               {filters.map((filter) => (
-                <button key={filter.value} type="button" aria-pressed={activeFilter === filter.value} onClick={() => setActiveFilter(filter.value)} className={`shrink-0 rounded-full border px-2.5 py-1 text-[0.68rem] font-medium transition-colors ${activeFilter === filter.value ? 'border-gold-300/40 bg-gold-400/10 text-gold-100' : 'border-steel-300/15 text-steel-400 hover:text-steel-200'}`}>
+                <button key={filter.value} type="button" aria-pressed={activeFilter === filter.value} onClick={() => setActiveFilter(filter.value)} className={`shrink-0 rounded-full border px-2.5 py-1 text-[0.68rem] font-medium transition-colors ${activeFilter === filter.value ? 'border-accent-300/40 bg-accent-400/10 text-accent-100' : 'border-steel-300/15 text-steel-400 hover:text-steel-200'}`}>
                   {filter.label}
                 </button>
               ))}
@@ -363,10 +363,10 @@ export default function Calendar() {
                               aria-pressed={selected}
                               aria-current={todayCell ? 'date' : undefined}
                               onClick={() => setSelectedDate(date)}
-                              className={`flex h-full w-full flex-col items-stretch p-1 text-left transition-colors sm:p-1.5 ${selected ? 'bg-gold-400/[0.09] shadow-[inset_0_0_0_1px_rgba(240,214,118,0.35)]' : 'hover:bg-steel-300/[0.045]'}`}
+                              className={`flex h-full w-full flex-col items-stretch p-1 text-left transition-colors sm:p-1.5 ${selected ? 'bg-accent-400/[0.09] shadow-[inset_0_0_0_1px_rgba(200,30,35,0.5)]' : 'hover:bg-steel-300/[0.045]'}`}
                             >
                               <span className="flex items-center justify-between">
-                                <span className={`grid size-6 place-items-center rounded-full text-[0.68rem] font-medium tabular-nums sm:size-7 sm:text-xs ${todayCell ? 'gold-bg font-bold text-royal-950 shadow-[0_3px_10px_-4px_rgba(228,191,74,0.75)]' : selected ? 'text-gold-100' : inMonth ? 'text-steel-200' : 'text-steel-600'}`}>{date.getDate()}</span>
+                                <span className={`grid size-6 place-items-center rounded-full text-[0.68rem] font-medium tabular-nums sm:size-7 sm:text-xs ${todayCell ? 'accent-bg font-bold text-white shadow-[0_3px_10px_-4px_rgba(200,30,35,0.7)]' : selected ? 'text-accent-100' : inMonth ? 'text-steel-200' : 'text-steel-500'}`}>{date.getDate()}</span>
                                 {dayItems.length > 0 && <span className="text-[0.6rem] tabular-nums text-steel-500">{dayItems.length}</span>}
                               </span>
                               <span className="mt-1.5 hidden space-y-1 sm:block">
@@ -374,7 +374,7 @@ export default function Calendar() {
                                 {dayItems.length > 1 && <span className="block px-1 text-[0.58rem] text-steel-500">+{dayItems.length - 1}</span>}
                               </span>
                               <span className="mt-auto flex justify-center gap-1 pb-0.5 sm:hidden">
-                                {dayItems.slice(0, 3).map((item) => <span key={item.id} className={`size-1.5 rounded-full ${item.eventType === 'deadline' ? 'bg-rose-300' : item.eventType === 'milestone' ? 'bg-violet-300' : item.eventType === 'hackathon' ? 'bg-gold-300' : item.eventType === 'meeting' ? 'bg-sky-300' : 'bg-steel-300'}`} />)}
+                                {dayItems.slice(0, 3).map((item) => <span key={item.id} className={`size-1.5 rounded-full ${item.eventType === 'deadline' || item.eventType === 'hackathon' ? 'bg-accent-300' : item.eventType === 'milestone' ? 'bg-steel-200' : item.eventType === 'meeting' ? 'bg-steel-400' : 'bg-steel-300'}`} />)}
                               </span>
                             </button>
                           </td>
@@ -388,31 +388,31 @@ export default function Calendar() {
 
             <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-steel-300/10 pt-3 text-[0.64rem] text-steel-400">
               {[
-                ['bg-sky-300', 'Meetings'],
-                ['bg-rose-300', 'Deadlines'],
-                ['bg-violet-300', 'Milestones'],
-                ['bg-gold-300', 'Hackathons'],
+                ['bg-steel-400', 'Meetings'],
+                ['bg-accent-300', 'Deadlines'],
+                ['bg-steel-200', 'Milestones'],
+                ['bg-accent-300', 'Hackathons'],
                 ['bg-steel-300', 'Team events'],
               ].map(([color, label]) => <span key={label} className="inline-flex items-center gap-1.5"><span className={`size-1.5 rounded-full ${color}`} />{label}</span>)}
             </div>
           </div>
 
-          <aside className="border-t border-steel-300/15 bg-[linear-gradient(180deg,rgba(17,31,69,0.75),rgba(6,11,24,0.55))] p-3 sm:p-4 xl:border-l xl:border-t-0">
+          <aside className="border-t border-steel-300/15 bg-[linear-gradient(180deg,rgba(67,68,71,0.62),rgba(18,18,18,0.94))] p-3 sm:p-4 xl:border-l xl:border-t-0">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gold-200">Selected day</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-200">Selected day</p>
                 <h2 className="mt-1 font-display text-lg font-semibold leading-tight text-steel-100">
                   {selectedDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
                 </h2>
                 <p className="mt-1 text-sm text-steel-400">{selectedDate.getFullYear()}</p>
               </div>
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-gold-300/20 bg-gold-400/[0.07] text-gold-200">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-accent-300/20 bg-accent-400/[0.07] text-accent-200">
                 <ArrowDownRight size={18} aria-hidden="true" />
               </span>
             </div>
 
             <div className="mt-4 space-y-2">
-              {loading ? <p className="flex items-center gap-2 py-4 text-sm text-steel-400"><LoaderCircle size={16} className="animate-spin text-gold-300" />Loading the schedule</p> : loadError ? (
+              {loading ? <p className="flex items-center gap-2 py-4 text-sm text-steel-400"><LoaderCircle size={16} className="animate-spin text-accent-300" />Loading the schedule</p> : loadError ? (
                 <p className="rounded-xl border border-rose-300/20 bg-rose-400/[0.06] px-4 py-4 text-sm leading-5 text-rose-100">The schedule could not be loaded. Use Retry above to try again.</p>
               ) : selectedItems.length === 0 ? (
                 <div className="flex items-center gap-2 rounded-lg border border-dashed border-steel-300/15 px-3 py-2.5">
@@ -461,16 +461,16 @@ export default function Calendar() {
                     <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">Ends</span><input required type="date" className="input-metal px-2 py-2 text-xs" value={draft.endsDate} onChange={(event) => setDraft({ ...draft, endsDate: event.target.value })} /></label>
                     <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">End time</span><input type="time" disabled={draft.allDay} className="input-metal px-2 py-2 text-xs disabled:opacity-50" value={draft.endsTime} onChange={(event) => setDraft({ ...draft, endsTime: event.target.value })} /></label>
                   </div>
-                  <label className="flex items-center gap-2 text-xs text-steel-300"><input type="checkbox" className="accent-amber-300" checked={draft.allDay} onChange={(event) => setDraft({ ...draft, allDay: event.target.checked })} />All-day event</label>
+                  <label className="flex items-center gap-2 text-xs text-steel-300"><input type="checkbox" className="accent-[var(--color-accent-400)]" checked={draft.allDay} onChange={(event) => setDraft({ ...draft, allDay: event.target.checked })} />All-day event</label>
                   <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">Location</span><input maxLength={160} className="input-metal py-2 text-sm" value={draft.location} onChange={(event) => setDraft({ ...draft, location: event.target.value })} placeholder="Room or meeting link" /></label>
                   <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">Details</span><textarea rows={2} maxLength={2000} className="input-metal resize-y py-2 text-sm" value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="What should attendees know?" /></label>
                   {actionError && <p className="text-xs leading-5 text-rose-200" role="alert">{actionError}</p>}
-                  <button type="submit" className="btn btn-gold w-full" disabled={saving}>{saving ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}{saving ? 'Saving…' : editingId ? 'Save event' : 'Add to calendar'}</button>
+                  <button type="submit" className="btn btn-primary w-full" disabled={saving}>{saving ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}{saving ? 'Saving…' : editingId ? 'Save event' : 'Add to calendar'}</button>
                 </div>
               </form>
             )}
 
-            {isAdmin && !editorOpen && <button type="button" onClick={openNewEvent} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-steel-300/20 px-3 py-2.5 text-sm font-medium text-steel-300 transition hover:border-gold-300/35 hover:text-gold-100"><Plus size={16} aria-hidden="true" />Schedule something</button>}
+            {isAdmin && !editorOpen && <button type="button" onClick={openNewEvent} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-steel-300/20 px-3 py-2.5 text-sm font-medium text-steel-300 transition hover:border-accent-300/35 hover:text-accent-100"><Plus size={16} aria-hidden="true" />Schedule something</button>}
 
             {!isAdmin && selectedItems.length === 0 && !loading && <p className="mt-4 text-center text-xs text-steel-500">Showing {filters.find((filter) => filter.value === activeFilter)?.label.toLowerCase()} for {formatDate(selectedDate, { month: 'short', day: 'numeric' })}</p>}
           </aside>

@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center text-gold-300">
+      <div className="grid min-h-screen place-items-center text-accent-300">
         <Loader className="animate-spin" size={32} />
       </div>
     );

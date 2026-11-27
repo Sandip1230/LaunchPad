@@ -30,7 +30,7 @@ export default function Dashboard() {
             </p>
           </div>
           <div className="inline-flex items-center gap-2 rounded-full border border-steel-300/20 bg-steel-300/[0.06] px-3 py-1.5 text-xs text-steel-200">
-            <CircleUserRound size={16} className="text-gold-300" aria-hidden="true" />
+            <CircleUserRound size={16} className="text-accent-300" aria-hidden="true" />
             Member workspace
           </div>
         </div>
@@ -44,7 +44,7 @@ export default function Dashboard() {
             <div className="flex min-w-0 items-start gap-3">
               <div
                 aria-hidden="true"
-                className="grid size-12 shrink-0 place-items-center rounded-xl border border-gold-300/30 bg-[linear-gradient(145deg,rgba(246,231,173,0.24),rgba(22,38,79,0.82))] text-base font-semibold text-gold-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_24px_-16px_rgba(228,191,74,0.9)]"
+                className="grid size-12 shrink-0 place-items-center rounded-xl border border-accent-300/40 bg-[linear-gradient(145deg,rgba(200,30,35,0.82),rgba(35,35,37,0.92))] text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_24px_-16px_rgba(200,30,35,0.65)]"
               >
                 {getInitials(name)}
               </div>
@@ -54,7 +54,7 @@ export default function Dashboard() {
                   {name}
                 </h2>
                 <p className="mt-0.5 break-all text-xs text-steel-400">{user?.email}</p>
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-gold-400/25 bg-gold-400/[0.08] px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-gold-200">
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-accent-400/25 bg-accent-400/[0.08] px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-accent-200">
                   <UserRound size={14} aria-hidden="true" />
                   Member
                 </span>
@@ -64,7 +64,7 @@ export default function Dashboard() {
             <div className="grid gap-4 border-t border-steel-300/15 pt-4 sm:grid-cols-2 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
               <div>
                 <div className="flex items-center gap-2 text-xs font-medium text-steel-400">
-                  <ShieldCheck size={16} className="text-gold-300" aria-hidden="true" />
+                  <ShieldCheck size={16} className="text-accent-300" aria-hidden="true" />
                   Designation
                 </div>
                 <p className="mt-1.5 text-base font-semibold text-steel-100">{designation}</p>
@@ -77,7 +77,7 @@ export default function Dashboard() {
 
               <div className="border-t border-steel-300/15 pt-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
                 <div className="flex items-center gap-2 text-xs font-medium text-steel-400">
-                  <BriefcaseBusiness size={16} className="text-gold-300" aria-hidden="true" />
+                  <BriefcaseBusiness size={16} className="text-accent-300" aria-hidden="true" />
                   Current project
                 </div>
                 <p className="mt-1.5 text-base font-semibold text-steel-100">

@@ -76,15 +76,15 @@ export default function Notifications() {
         <button type="button" className="btn btn-ghost" onClick={markAllRead} disabled={busy || unreadCount === 0}><CheckCheck size={16} aria-hidden="true" />Mark all read <span className="tabular-nums">({unreadCount})</span></button>
       </header>
       {error && <div className="mb-5 rounded-xl border border-rose-300/25 bg-rose-400/[0.08] p-4 text-sm text-rose-100" role="alert"><p>{error}</p><button className="mt-2 font-semibold underline underline-offset-4" onClick={() => { setLoading(true); load(); }}>Retry</button></div>}
-      {loading ? <div className="grid min-h-48 place-items-center text-steel-300" role="status"><LoaderCircle size={22} className="animate-spin text-gold-300" />Loading notifications…</div> : !error && items.length === 0 ? (
-        <div className="metal-card px-6 py-14 text-center"><Bell size={28} className="mx-auto text-gold-300" aria-hidden="true" /><h2 className="mt-4 font-display text-xl font-semibold text-steel-100">You’re all caught up</h2><p className="mt-2 text-sm text-steel-400">New assignments and team updates will arrive here.</p></div>
+      {loading ? <div className="grid min-h-48 place-items-center text-steel-300" role="status"><LoaderCircle size={22} className="animate-spin text-accent-300" />Loading notifications…</div> : !error && items.length === 0 ? (
+        <div className="metal-card px-6 py-14 text-center"><Bell size={28} className="mx-auto text-accent-300" aria-hidden="true" /><h2 className="mt-4 font-display text-xl font-semibold text-steel-100">You’re all caught up</h2><p className="mt-2 text-sm text-steel-400">New assignments and team updates will arrive here.</p></div>
       ) : error && items.length === 0 ? null : <section className="metal-card divide-y divide-steel-300/10 px-4 sm:px-6" aria-label="Your notifications">
         {items.map((item) => {
           const Icon = icons[item.type] || Bell;
           return <button key={item._id} type="button" disabled={busy} onClick={() => markRead(item)} className={`flex w-full items-start gap-4 py-4 text-left transition-colors hover:bg-white/[0.025] disabled:cursor-wait ${!item.readAt ? 'text-steel-100' : 'text-steel-400'}`}>
-            <span className={`grid size-10 shrink-0 place-items-center rounded-xl border ${item.readAt ? 'border-steel-300/15 bg-steel-300/[0.05] text-steel-400' : 'border-gold-300/25 bg-gold-400/[0.08] text-gold-200'}`}><Icon size={17} aria-hidden="true" /></span>
+            <span className={`grid size-10 shrink-0 place-items-center rounded-xl border ${item.readAt ? 'border-steel-300/15 bg-steel-300/[0.05] text-steel-400' : 'border-accent-300/25 bg-accent-400/[0.08] text-accent-200'}`}><Icon size={17} aria-hidden="true" /></span>
             <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-center gap-2"><span className="font-semibold">{item.title}</span>{!item.readAt && <span className="size-1.5 rounded-full bg-gold-300" aria-label="Unread" />}</span>
+              <span className="flex flex-wrap items-center gap-2"><span className="font-semibold">{item.title}</span>{!item.readAt && <span className="size-1.5 rounded-full bg-accent-300" aria-label="Unread" />}</span>
               <span className="mt-1 block text-sm leading-5 text-steel-300">{item.message}</span>
               <time className="mt-1.5 block text-xs text-steel-500" dateTime={item.createdAt}>{formatDateTime(item.createdAt)}</time>
             </span>

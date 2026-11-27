@@ -88,17 +88,17 @@ export default function Auth() {
         className="w-full max-w-md"
       >
         <Link to="/" className="mb-6 flex items-center justify-center gap-2.5">
-          <span className="gold-bg grid h-10 w-10 place-items-center rounded-lg shadow-lg shadow-gold-500/30">
-            <Rocket size={21} className="text-royal-950" />
+          <span className="accent-bg grid h-10 w-10 place-items-center rounded-lg shadow-lg shadow-accent-500/30">
+            <Rocket size={21} className="text-white" />
           </span>
-          <span className="gold-text font-display text-2xl font-bold tracking-wide">
+          <span className="accent-text font-display text-2xl font-bold tracking-wide">
             LaunchPad
           </span>
         </Link>
 
         <div className="metal-card p-8">
           {/* Member / Admin tabs */}
-          <div className="grid grid-cols-2 rounded-xl border border-steel-300/15 bg-royal-950/60 p-1">
+          <div className="grid grid-cols-2 rounded-xl border border-steel-300/15 bg-graphite-950/60 p-1">
             {[
               { id: 'member', label: 'Member', icon: User },
               { id: 'admin', label: 'Admin', icon: ShieldCheck },
@@ -109,8 +109,8 @@ export default function Auth() {
                 onClick={() => switchTab(id)}
                 className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition ${
                   tab === id
-                    ? 'gold-bg text-royal-950 shadow'
-                    : 'text-steel-300 hover:text-gold-300'
+                    ? 'accent-bg text-white shadow'
+                    : 'text-steel-300 hover:text-accent-300'
                 }`}
               >
                 <Icon size={16} />
@@ -166,7 +166,7 @@ export default function Auth() {
                 <button
                   type="button"
                   onClick={() => setShowPw((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-steel-400 transition hover:text-gold-300"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-steel-400 transition hover:text-accent-300"
                   aria-label={showPw ? 'Hide password' : 'Show password'}
                 >
                   {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -177,13 +177,13 @@ export default function Auth() {
             {error && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-400/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300"
+                className="rounded-lg border border-accent-300/30 bg-accent-400/10 px-3.5 py-2.5 text-sm text-accent-200"
               >
                 {error}
               </div>
             )}
 
-            <button type="submit" disabled={submitting} className="btn btn-gold btn-lg w-full">
+            <button type="submit" disabled={submitting} className="btn btn-primary btn-lg w-full">
               {submitting && <Loader size={18} className="animate-spin" />}
               {submitLabel}
             </button>
@@ -195,7 +195,7 @@ export default function Auth() {
               <button
                 type="button"
                 onClick={() => switchMode(isRegister ? 'login' : 'register')}
-                className="font-semibold text-gold-300 hover:underline"
+                className="font-semibold text-accent-300 hover:underline"
               >
                 {isRegister ? 'Sign in' : 'Create an account'}
               </button>

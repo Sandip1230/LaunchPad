@@ -43,7 +43,7 @@ function MemberRow({ member }) {
       ) : (
         <span
           aria-hidden="true"
-          className="grid size-7 shrink-0 place-items-center rounded-full border border-gold-300/25 bg-[linear-gradient(145deg,rgba(246,231,173,0.2),rgba(17,31,69,0.92))] text-[0.6rem] font-semibold text-gold-100"
+          className="grid size-7 shrink-0 place-items-center rounded-full border border-accent-300/30 bg-[linear-gradient(145deg,rgba(200,30,35,0.75),rgba(35,35,37,0.95))] text-[0.6rem] font-semibold text-white"
         >
           {getInitials(member.name)}
         </span>
@@ -99,7 +99,7 @@ export default function ProjectTeam({ currentProject = '' }) {
     <section aria-labelledby="project-team-heading" className="metal-card mt-3 p-3 sm:p-4">
       <header className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-gold-300/20 bg-gold-400/[0.07] text-gold-200">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-accent-300/20 bg-accent-400/[0.07] text-accent-200">
             <UsersRound size={16} aria-hidden="true" />
           </span>
           <div>
@@ -123,7 +123,7 @@ export default function ProjectTeam({ currentProject = '' }) {
         </div>
       ) : loading ? (
         <p className="flex items-center gap-2 py-3 text-sm text-steel-300" role="status">
-          <LoaderCircle size={16} className="animate-spin text-gold-300" aria-hidden="true" />
+          <LoaderCircle size={16} className="animate-spin text-accent-300" aria-hidden="true" />
           Loading project team…
         </p>
       ) : orderedMembers.length === 0 ? (

@@ -92,12 +92,12 @@ export default function Landing() {
           variants={fadeUp}
           transition={{ duration: 0.7 }}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-gold-400/30 bg-gold-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-gold-300">
+          <span className="inline-flex items-center gap-2 rounded-full border border-accent-400/30 bg-accent-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-accent-300">
             <Rocket size={14} /> Hackathon team hub
           </span>
 
           <h1 className="mt-6 font-display text-5xl font-black leading-tight sm:text-6xl">
-            <span className="gold-text">LaunchPad</span>
+            <span className="accent-text">LaunchPad</span>
             <br />
             <span className="metal-text">Where teams take off.</span>
           </h1>
@@ -108,7 +108,7 @@ export default function Landing() {
           </p>
 
           <div className="mt-9 flex flex-wrap gap-4">
-            <Link to={home} className="btn btn-gold btn-lg">
+            <Link to={home} className="btn btn-primary btn-lg">
               {user ? 'Open dashboard' : 'Get started'}
             </Link>
             <a href="#features" className="btn btn-ghost btn-lg">
@@ -130,7 +130,7 @@ export default function Landing() {
           <div className="flex items-end justify-center gap-6 pt-8">
             {pillars.map((p) => (
               <div key={p.label} className="flex flex-col items-center gap-2">
-                <div className="pillar-cap grid h-12 w-12 place-items-center rounded-full text-sm font-bold text-royal-950 ring-2 ring-gold-300/60">
+                <div className="pillar-cap grid h-12 w-12 place-items-center rounded-full text-sm font-bold text-white ring-2 ring-accent-300/60">
                   {p.initials}
                 </div>
                 <div className={`pillar-body w-16 ${p.height}`} />
@@ -163,8 +163,8 @@ export default function Landing() {
               transition={{ duration: 0.5, delay: i * 0.06 }}
               className="metal-card p-7"
             >
-              <span className="gold-bg grid h-12 w-12 place-items-center rounded-xl shadow-lg shadow-gold-500/20">
-                <Icon size={22} className="text-royal-950" />
+              <span className="accent-bg grid h-12 w-12 place-items-center rounded-xl shadow-lg shadow-accent-500/20">
+                <Icon size={22} className="text-white" />
               </span>
               <h3 className="mt-5 text-lg font-semibold text-steel-100">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-steel-400">{text}</p>
@@ -182,7 +182,7 @@ export default function Landing() {
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {steps.map((s) => (
             <div key={s.n} className="metal-card p-7">
-              <span className="gold-text font-display text-4xl font-black">{s.n}</span>
+              <span className="accent-text font-display text-4xl font-black">{s.n}</span>
               <h3 className="mt-4 text-lg font-semibold text-steel-100">{s.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-steel-400">{s.text}</p>
             </div>
@@ -202,7 +202,7 @@ export default function Landing() {
           {posts.map((p) => (
             <span
               key={p}
-              className="rounded-full border border-steel-300/20 bg-white/5 px-4 py-2 text-sm text-steel-200 transition hover:border-gold-400/60 hover:text-gold-300"
+              className="rounded-full border border-steel-300/20 bg-white/5 px-4 py-2 text-sm text-steel-200 transition hover:border-accent-400/60 hover:text-accent-300"
             >
               {p}
             </span>
@@ -214,13 +214,13 @@ export default function Landing() {
       <section className="mx-auto max-w-5xl px-5 pb-24">
         <div className="metal-card px-8 py-14 text-center">
           <h2 className="font-display text-3xl font-bold sm:text-4xl">
-            <span className="gold-text">Ready for liftoff?</span>
+            <span className="accent-text">Ready for liftoff?</span>
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-steel-300">
             Join your team on LaunchPad and keep everyone aligned from the first commit to the
             final demo.
           </p>
-          <Link to={home} className="btn btn-gold btn-lg mt-8">
+          <Link to={home} className="btn btn-primary btn-lg mt-8">
             {user ? 'Open dashboard' : 'Join LaunchPad'}
           </Link>
         </div>

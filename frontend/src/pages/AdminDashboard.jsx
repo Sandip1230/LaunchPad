@@ -167,7 +167,7 @@ export default function AdminDashboard() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-2 rounded-full border border-gold-400/25 bg-gold-400/[0.08] px-3.5 py-2 text-sm text-gold-200 sm:inline-flex">
+            <span className="hidden items-center gap-2 rounded-full border border-accent-400/25 bg-accent-400/[0.08] px-3.5 py-2 text-sm text-accent-200 sm:inline-flex">
               <ShieldCheck size={16} aria-hidden="true" />
               Administrator
             </span>
@@ -196,7 +196,7 @@ export default function AdminDashboard() {
             active
           </p>
           <p className="text-steel-300">
-            <span className="font-semibold tabular-nums text-gold-200">{unassignedCount}</span>{' '}
+            <span className="font-semibold tabular-nums text-accent-200">{unassignedCount}</span>{' '}
             awaiting a designation
           </p>
           <p className="ml-auto text-steel-400">Signed in as {user?.name}</p>
@@ -278,7 +278,7 @@ export default function AdminDashboard() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-steel-300/15 px-5 py-4 sm:px-6">
             <div className="flex items-center gap-3">
-              <div className="grid size-10 place-items-center rounded-xl border border-steel-300/20 bg-steel-300/[0.07] text-gold-200">
+              <div className="grid size-10 place-items-center rounded-xl border border-steel-300/20 bg-steel-300/[0.07] text-accent-200">
                 <UsersRound size={19} aria-hidden="true" />
               </div>
               <div>
@@ -292,7 +292,7 @@ export default function AdminDashboard() {
             </div>
             {busyId && (
               <span className="inline-flex items-center gap-2 text-sm text-steel-300" role="status">
-                <LoaderCircle size={16} className="animate-spin text-gold-300" aria-hidden="true" />
+                <LoaderCircle size={16} className="animate-spin text-accent-300" aria-hidden="true" />
                 Saving change…
               </span>
             )}
@@ -301,7 +301,7 @@ export default function AdminDashboard() {
           {loading ? (
             <div className="grid min-h-56 place-items-center px-5 py-12 text-steel-300" role="status">
               <span className="inline-flex items-center gap-3">
-                <LoaderCircle size={20} className="animate-spin text-gold-300" aria-hidden="true" />
+                <LoaderCircle size={20} className="animate-spin text-accent-300" aria-hidden="true" />
                 Loading member roster…
               </span>
             </div>
@@ -342,7 +342,7 @@ export default function AdminDashboard() {
                           <div className="flex min-w-56 items-center gap-3">
                             <span
                               aria-hidden="true"
-                              className="grid size-10 shrink-0 place-items-center rounded-xl border border-steel-300/20 bg-[linear-gradient(145deg,rgba(207,216,232,0.18),rgba(17,31,69,0.92))] text-xs font-semibold text-steel-100"
+                              className="grid size-10 shrink-0 place-items-center rounded-xl border border-steel-300/20 bg-[linear-gradient(145deg,rgba(184,186,189,0.18),rgba(35,35,37,0.92))] text-xs font-semibold text-steel-100"
                             >
                               {getInitials(member.name)}
                             </span>

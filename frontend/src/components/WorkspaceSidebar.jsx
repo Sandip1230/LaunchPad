@@ -21,23 +21,23 @@ function SidebarItem({ to, label, icon: Icon, active, onClick }) {
       to={to}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className={`group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-royal-950 ${
+      className={`group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-300 focus-visible:ring-offset-2 focus-visible:ring-offset-graphite-950 ${
         active
-          ? 'border-gold-300/30 bg-[linear-gradient(115deg,rgba(246,231,173,0.18),rgba(212,167,44,0.07))] text-gold-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+          ? 'border-accent-300/30 bg-[linear-gradient(115deg,rgba(200,30,35,0.18),rgba(200,30,35,0.07))] text-accent-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
           : 'border-transparent text-steel-300 hover:border-steel-300/15 hover:bg-steel-300/[0.06] hover:text-steel-100'
       }`}
     >
       <span
         className={`grid size-9 shrink-0 place-items-center rounded-lg border transition-colors ${
           active
-            ? 'gold-bg border-gold-200/60 text-royal-950 shadow-[0_6px_14px_-8px_rgba(246,231,173,0.8)]'
-            : 'border-steel-300/15 bg-steel-300/[0.06] text-steel-400 group-hover:text-gold-200'
+            ? 'accent-bg border-accent-200/60 text-white shadow-[0_6px_14px_-8px_rgba(200,30,35,0.7)]'
+            : 'border-steel-300/15 bg-steel-300/[0.06] text-steel-400 group-hover:text-accent-200'
         }`}
       >
         <Icon size={17} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {active && <span className="size-1.5 rounded-full bg-gold-200" aria-hidden="true" />}
+      {active && <span className="size-1.5 rounded-full bg-accent-200" aria-hidden="true" />}
     </Link>
   );
 }
@@ -57,10 +57,10 @@ export default function WorkspaceSidebar() {
         aria-expanded={mobileOpen}
         aria-controls="workspace-sidebar"
         onClick={() => setMobileOpen((open) => !open)}
-        className="metal-card flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-steel-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 lg:hidden"
+        className="metal-card flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-steel-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-300 lg:hidden"
       >
         <span className="flex items-center gap-3">
-          <Menu size={18} className="text-gold-300" aria-hidden="true" />
+          <Menu size={18} className="text-accent-300" aria-hidden="true" />
           Workspace menu
         </span>
         <ChevronDown
@@ -77,8 +77,8 @@ export default function WorkspaceSidebar() {
       >
         <div className="metal-card overflow-hidden border-steel-200/25 p-3 sm:p-4">
           <div className="flex items-center gap-3 border-b border-steel-300/15 px-2 pb-4 pt-2">
-            <span className="gold-bg grid size-11 shrink-0 place-items-center rounded-xl border border-gold-200/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_18px_-10px_rgba(228,191,74,0.8)]">
-              <Rocket size={19} className="text-royal-950" aria-hidden="true" />
+            <span className="accent-bg grid size-11 shrink-0 place-items-center rounded-xl border border-accent-200/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_18px_-10px_rgba(200,30,35,0.65)]">
+              <Rocket size={19} className="text-white" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <p className="font-display text-base font-semibold text-steel-100">Workspace</p>
@@ -168,7 +168,7 @@ export default function WorkspaceSidebar() {
           <div className="mt-5 flex min-w-0 items-center gap-3 border-t border-steel-300/15 px-2 pt-4">
             <span
               aria-hidden="true"
-              className="grid size-9 shrink-0 place-items-center rounded-lg border border-steel-300/20 bg-[linear-gradient(145deg,rgba(207,216,232,0.2),rgba(17,31,69,0.95))] text-xs font-semibold text-steel-100"
+              className="grid size-9 shrink-0 place-items-center rounded-lg border border-steel-300/20 bg-[linear-gradient(145deg,rgba(184,186,189,0.18),rgba(35,35,37,0.95))] text-xs font-semibold text-steel-100"
             >
               {(user?.name || 'M')
                 .trim()

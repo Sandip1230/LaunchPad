@@ -62,26 +62,26 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-steel-300/10 bg-royal-950/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-steel-300/10 bg-graphite-950/70 backdrop-blur-xl">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
         <Link to="/" className="flex items-center gap-2.5">
-          <span className="gold-bg grid h-9 w-9 place-items-center rounded-lg shadow-lg shadow-gold-500/30">
-            <Rocket size={19} className="text-royal-950" />
+          <span className="accent-bg grid h-9 w-9 place-items-center rounded-lg shadow-lg shadow-accent-500/30">
+            <Rocket size={19} className="text-white" />
           </span>
-          <span className="gold-text hidden font-display text-xl font-bold tracking-wide sm:inline">
+          <span className="accent-text hidden font-display text-xl font-bold tracking-wide sm:inline">
             LaunchPad
           </span>
         </Link>
 
         {onLanding && (
           <div className="hidden items-center gap-8 text-sm text-steel-300 md:flex">
-            <a href="#features" className="transition hover:text-gold-300">
+            <a href="#features" className="transition hover:text-accent-300">
               Features
             </a>
-            <a href="#how" className="transition hover:text-gold-300">
+            <a href="#how" className="transition hover:text-accent-300">
               How it works
             </a>
-            <a href="#roles" className="transition hover:text-gold-300">
+            <a href="#roles" className="transition hover:text-accent-300">
               Roles
             </a>
           </div>
@@ -123,7 +123,7 @@ export default function Navbar() {
                 {unreadCount > 0 && (
                   <span
                     aria-hidden="true"
-                    className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full border-2 border-royal-950 bg-gold-400 px-1 text-[0.62rem] font-bold leading-none text-royal-950"
+                    className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full border-2 border-graphite-950 bg-accent-400 px-1 text-[0.62rem] font-bold leading-none text-white"
                   >
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
@@ -131,14 +131,14 @@ export default function Navbar() {
                 {notificationCountError && (
                   <span
                     aria-hidden="true"
-                    className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-royal-950 bg-rose-300"
+                    className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-graphite-950 bg-accent-300"
                   />
                 )}
               </Link>
               <button
                 type="button"
                 onClick={logout}
-                className="btn btn-gold h-10 w-10 p-0 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
+                className="btn btn-primary h-10 w-10 p-0 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
                 aria-label="Sign out"
               >
                 <LogOut size={16} aria-hidden="true" />
@@ -146,7 +146,7 @@ export default function Navbar() {
               </button>
             </>
           ) : (
-            <Link to="/auth" className="btn btn-gold">
+            <Link to="/auth" className="btn btn-primary">
               Sign in
             </Link>
           )}

@@ -86,33 +86,33 @@ export default function Announcements() {
       {isAdmin && <section className="metal-card mb-6 p-5 sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div><h2 className="font-display text-xl font-semibold text-steel-100">{editingId ? 'Edit update' : 'Write an update'}</h2><p className="mt-1 text-sm text-steel-400">{editingId ? 'Update the message already shared with your team.' : 'Publishing creates an inbox notification for active members.'}</p></div>
-          <Megaphone size={20} className="text-gold-300" aria-hidden="true" />
+          <Megaphone size={20} className="text-accent-300" aria-hidden="true" />
         </div>
         <form onSubmit={publish} className="space-y-3">
           <label className="block"><span className="mb-1.5 block text-sm font-medium text-steel-200">Headline</span><input required maxLength={140} className="input-metal" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="What should everyone know?" /></label>
           <label className="block"><span className="mb-1.5 block text-sm font-medium text-steel-200">Message</span><textarea required rows={4} maxLength={4000} className="input-metal resize-y" value={draft.message} onChange={(event) => setDraft({ ...draft, message: event.target.value })} placeholder="Add the details the team needs…" /></label>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="inline-flex items-center gap-2 text-sm text-steel-300"><input type="checkbox" className="accent-amber-300" checked={draft.pinned} onChange={(event) => setDraft({ ...draft, pinned: event.target.checked })} />Pin this announcement</label>
+            <label className="inline-flex items-center gap-2 text-sm text-steel-300"><input type="checkbox" className="accent-[var(--color-accent-400)]" checked={draft.pinned} onChange={(event) => setDraft({ ...draft, pinned: event.target.checked })} />Pin this announcement</label>
             <div className="flex items-center gap-2">
               {editingId && <button type="button" className="btn btn-ghost" onClick={() => { setEditingId(null); setDraft(blank); }}><X size={15} aria-hidden="true" />Cancel</button>}
-              <button type="submit" className="btn btn-gold" disabled={saving}>{saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}{saving ? 'Saving…' : editingId ? 'Save update' : 'Publish announcement'}</button>
+              <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}{saving ? 'Saving…' : editingId ? 'Save update' : 'Publish announcement'}</button>
             </div>
           </div>
         </form>
       </section>}
 
-      {loading ? <div className="grid min-h-48 place-items-center text-steel-300" role="status"><LoaderCircle size={22} className="animate-spin text-gold-300" />Loading announcements…</div> : !error && items.length === 0 ? (
-        <div className="metal-card px-6 py-14 text-center"><Megaphone size={28} className="mx-auto text-gold-300" aria-hidden="true" /><h2 className="mt-4 font-display text-xl font-semibold text-steel-100">No announcements yet</h2><p className="mt-2 text-sm text-steel-400">{isAdmin ? 'Post the first update above.' : 'Team-wide updates will appear here.'}</p></div>
+      {loading ? <div className="grid min-h-48 place-items-center text-steel-300" role="status"><LoaderCircle size={22} className="animate-spin text-accent-300" />Loading announcements…</div> : !error && items.length === 0 ? (
+        <div className="metal-card px-6 py-14 text-center"><Megaphone size={28} className="mx-auto text-accent-300" aria-hidden="true" /><h2 className="mt-4 font-display text-xl font-semibold text-steel-100">No announcements yet</h2><p className="mt-2 text-sm text-steel-400">{isAdmin ? 'Post the first update above.' : 'Team-wide updates will appear here.'}</p></div>
       ) : error && items.length === 0 ? null : <div className="space-y-3">
-        {items.map((item) => <article key={item._id} className={`metal-card p-5 sm:p-6 ${item.pinned ? 'border-gold-300/30' : ''}`}>
+        {items.map((item) => <article key={item._id} className={`metal-card p-5 sm:p-6 ${item.pinned ? 'border-accent-300/30' : ''}`}>
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              {item.pinned && <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-gold-200"><Pin size={13} aria-hidden="true" />Pinned update</p>}
+              {item.pinned && <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-accent-200"><Pin size={13} aria-hidden="true" />Pinned update</p>}
               <h2 className="break-words font-display text-xl font-semibold text-steel-100">{item.title}</h2>
               <p className="mt-1 text-xs text-steel-500">{item.createdBy?.name || 'LaunchPad admin'} · {formatDateTime(item.createdAt)}</p>
             </div>
             {isAdmin && <div className="flex shrink-0">
-              <button type="button" onClick={() => startEditing(item)} className="rounded-lg p-2 text-steel-400 hover:bg-steel-300/10 hover:text-gold-200" aria-label={`Edit ${item.title}`}><Pencil size={15} aria-hidden="true" /></button>
+              <button type="button" onClick={() => startEditing(item)} className="rounded-lg p-2 text-steel-400 hover:bg-steel-300/10 hover:text-accent-200" aria-label={`Edit ${item.title}`}><Pencil size={15} aria-hidden="true" /></button>
               <button type="button" onClick={() => remove(item)} className="rounded-lg p-2 text-steel-400 hover:bg-rose-400/10 hover:text-rose-200" aria-label={`Delete ${item.title}`}><Trash2 size={16} aria-hidden="true" /></button>
             </div>}
           </div>

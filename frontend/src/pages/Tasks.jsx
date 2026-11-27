@@ -206,7 +206,7 @@ export default function Tasks() {
                 <X size={16} aria-hidden="true" /> Cancel
               </button>
             ) : (
-              <Plus className="text-gold-300" size={20} aria-hidden="true" />
+              <Plus className="text-accent-300" size={20} aria-hidden="true" />
             )}
           </div>
           <form onSubmit={saveTask} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -234,7 +234,7 @@ export default function Tasks() {
               <textarea rows={2} maxLength={2000} className="input-metal resize-y" value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="Add context or a definition of done" />
             </label>
             <div className="flex items-end">
-              <button type="submit" className="btn btn-gold w-full" disabled={saving}>
+              <button type="submit" className="btn btn-primary w-full" disabled={saving}>
                 {saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
                 {saving ? 'Saving…' : editingId ? 'Save changes' : 'Create task'}
               </button>
@@ -246,7 +246,7 @@ export default function Tasks() {
       <section aria-label="Task filters" className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter tasks by status">
           {[['all', 'All'], ...statuses.map(({ value, label }) => [value, label])].map(([value, label]) => (
-            <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${filter === value ? 'border-gold-300/40 bg-gold-400/10 font-semibold text-gold-100' : 'border-steel-300/15 text-steel-300 hover:bg-steel-300/[0.06]'}`}>
+            <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${filter === value ? 'border-accent-300/40 bg-accent-400/10 font-semibold text-accent-100' : 'border-steel-300/15 text-steel-300 hover:bg-steel-300/[0.06]'}`}>
               {label}<span className="ml-2 tabular-nums text-steel-400">{counts[value]}</span>
             </button>
           ))}
@@ -259,14 +259,14 @@ export default function Tasks() {
       </section>
 
       {loading ? (
-        <div role="status" className="grid min-h-48 place-items-center text-steel-300"><LoaderCircle size={22} className="animate-spin text-gold-300" />Loading tasks…</div>
+        <div role="status" className="grid min-h-48 place-items-center text-steel-300"><LoaderCircle size={22} className="animate-spin text-accent-300" />Loading tasks…</div>
       ) : loadError ? (
         <div className="rounded-xl border border-rose-300/25 bg-rose-400/[0.08] p-5 text-rose-100" role="alert">
           <p>{loadError}</p><button className="mt-2 font-semibold underline underline-offset-4" onClick={() => { setLoading(true); loadTasks(); }}>Retry</button>
         </div>
       ) : visibleTasks.length === 0 ? (
         <div className="metal-card px-6 py-14 text-center">
-          <ClipboardList size={28} className="mx-auto text-gold-300" aria-hidden="true" />
+          <ClipboardList size={28} className="mx-auto text-accent-300" aria-hidden="true" />
           <h2 className="mt-4 font-display text-xl font-semibold text-steel-100">{tasks.length ? 'No matching tasks' : isAdmin ? 'Your board is clear' : 'No tasks assigned yet'}</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-steel-400">{tasks.length ? 'Try another filter or search term.' : isAdmin ? 'Create a task above to get the team moving.' : 'Your admin will assign work here when it is ready.'}</p>
         </div>
@@ -286,10 +286,10 @@ export default function Tasks() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <h3 className="break-words font-semibold text-steel-100">{task.title}</h3>
-                          {task.project && <p className="mt-1 text-xs font-medium uppercase tracking-wide text-gold-200">{task.project}</p>}
+                          {task.project && <p className="mt-1 text-xs font-medium uppercase tracking-wide text-accent-200">{task.project}</p>}
                         </div>
                         {isAdmin && <div className="flex shrink-0 gap-1">
-                          <button type="button" onClick={() => startEditing(task)} className="rounded-lg p-2 text-steel-400 hover:bg-steel-300/10 hover:text-gold-200" aria-label={`Edit ${task.title}`}><Pencil size={15} aria-hidden="true" /></button>
+                          <button type="button" onClick={() => startEditing(task)} className="rounded-lg p-2 text-steel-400 hover:bg-steel-300/10 hover:text-accent-200" aria-label={`Edit ${task.title}`}><Pencil size={15} aria-hidden="true" /></button>
                           <button type="button" onClick={() => removeTask(task)} disabled={busyId === task._id} className="rounded-lg p-2 text-steel-400 hover:bg-rose-400/10 hover:text-rose-200 disabled:opacity-50" aria-label={`Delete ${task.title}`}><Trash2 size={15} aria-hidden="true" /></button>
                         </div>}
                       </div>

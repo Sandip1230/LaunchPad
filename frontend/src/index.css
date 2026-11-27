@@ -4,34 +4,33 @@
   --font-display: "Cinzel", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
 
-  /* Royal blue */
-  --color-royal-950: #060b18;
-  --color-royal-900: #0b1530;
-  --color-royal-800: #111f45;
-  --color-royal-700: #182b5e;
-  --color-royal-600: #21408a;
-  --color-royal-500: #2f56b8;
+  /* 60% graphite canvas and elevated surfaces */
+  --color-graphite-950: #121212;
+  --color-graphite-900: #232325;
+  --color-graphite-800: #434447;
 
-  /* Metallic blue-grey (steel) */
-  --color-steel-100: #e8edf6;
-  --color-steel-200: #cfd8e8;
-  --color-steel-300: #b0bdd4;
-  --color-steel-400: #8c9bb8;
-  --color-steel-500: #6b7c9d;
-  --color-steel-600: #4f5f80;
+  /* 30% metallic neutrals and readable content */
+  --color-steel-100: #b8babd;
+  --color-steel-200: #b8babd;
+  --color-steel-300: #b8babd;
+  --color-steel-400: #b8babd;
+  --color-steel-500: #b8babd;
+  --color-steel-600: #76787c;
 
-  /* Gold */
-  --color-gold-200: #f6e7ad;
-  --color-gold-300: #f0d676;
-  --color-gold-400: #e4bf4a;
-  --color-gold-500: #d4a72c;
-  --color-gold-600: #b68a1b;
-  --color-gold-700: #8c6811;
+  /* 10% crimson actions and emphasis */
+  --color-accent-100: #f9dfe0;
+  --color-accent-200: #f3b4b6;
+  --color-accent-300: #e66c71;
+  --color-accent-400: #c81e23;
+  --color-accent-500: #ad191e;
+  --color-accent-600: #8d171b;
+  --color-accent-700: #6c1216;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    scrollbar-color: var(--color-steel-600) var(--color-graphite-950);
   }
 
   body {
@@ -39,47 +38,50 @@
     min-height: 100vh;
     font-family: var(--font-sans);
     color: var(--color-steel-100);
-    background-color: var(--color-royal-950);
+    background-color: var(--color-graphite-950);
     background-image:
-      radial-gradient(900px 500px at 15% -10%, rgba(47, 86, 184, 0.35), transparent 60%),
-      radial-gradient(700px 420px at 100% 0%, rgba(212, 167, 44, 0.12), transparent 60%),
-      linear-gradient(180deg, #060b18 0%, #0a1330 100%);
+      radial-gradient(900px 500px at 15% -10%, rgba(200, 30, 35, 0.1), transparent 60%),
+      radial-gradient(700px 420px at 100% 0%, rgba(184, 186, 189, 0.05), transparent 60%),
+      linear-gradient(180deg, var(--color-graphite-950) 0%, var(--color-graphite-900) 100%);
     background-attachment: fixed;
   }
 
   ::selection {
-    background: var(--color-gold-500);
-    color: var(--color-royal-950);
+    background: var(--color-accent-400);
+    color: #ffffff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-graphite-950);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid var(--color-graphite-950);
+    border-radius: 999px;
+    background: var(--color-graphite-800);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-steel-600);
   }
 }
 
 @layer components {
-  /* ---------- Text effects ---------- */
-  .gold-text {
-    background-image: linear-gradient(
-      100deg,
-      #b68a1b 0%,
-      #f6e7ad 35%,
-      #e4bf4a 55%,
-      #f6e7ad 75%,
-      #b68a1b 100%
-    );
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: shine 6s linear infinite;
+  .accent-text {
+    color: var(--color-accent-200);
   }
 
   .metal-text {
-    background-image: linear-gradient(180deg, #ffffff 0%, #cfd8e8 50%, #8c9bb8 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--color-steel-100);
   }
 
-  .gold-bg {
-    background: linear-gradient(180deg, #f6e7ad 0%, #e4bf4a 45%, #b68a1b 100%);
+  .accent-bg {
+    background: linear-gradient(180deg, #e66c71 0%, #c81e23 100%);
   }
 
   /* ---------- Metallic card with hover sheen ---------- */
@@ -87,7 +89,7 @@
     position: relative;
     overflow: hidden;
     border-radius: 1rem;
-    border: 1px solid rgba(176, 189, 212, 0.18);
+    border: 1px solid rgba(184, 186, 189, 0.18);
     background:
       linear-gradient(
         145deg,
@@ -95,7 +97,12 @@
         rgba(255, 255, 255, 0.01) 40%,
         rgba(255, 255, 255, 0.05) 100%
       ),
-      linear-gradient(160deg, #16264f 0%, #0d1836 100%);
+      linear-gradient(
+        160deg,
+        var(--color-graphite-800) 0%,
+        var(--color-graphite-900) 45%,
+        var(--color-graphite-950) 100%
+      );
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.12),
       0 20px 40px -20px rgba(0, 0, 0, 0.7);
@@ -118,7 +125,7 @@
   }
 
   .metal-card:hover {
-    border-color: rgba(228, 191, 74, 0.45);
+    border-color: rgba(200, 30, 35, 0.48);
   }
 
   .metal-card:hover::after {
@@ -155,30 +162,30 @@
     font-size: 1rem;
   }
 
-  .btn-gold {
-    color: #1a1304;
-    background: linear-gradient(180deg, #f6e7ad 0%, #e4bf4a 45%, #b68a1b 100%);
+  .btn-primary {
+    color: #ffffff;
+    background: var(--color-accent-400);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.6),
-      0 6px 20px -6px rgba(212, 167, 44, 0.55);
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 6px 20px -6px rgba(200, 30, 35, 0.45);
   }
 
-  .btn-gold:hover:not(:disabled) {
-    filter: brightness(1.08);
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-accent-500);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.7),
-      0 10px 28px -6px rgba(212, 167, 44, 0.75);
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 10px 28px -6px rgba(200, 30, 35, 0.58);
   }
 
   .btn-ghost {
     color: var(--color-steel-100);
-    border-color: rgba(176, 189, 212, 0.3);
+    border-color: rgba(184, 186, 189, 0.3);
     background: rgba(255, 255, 255, 0.03);
   }
 
   .btn-ghost:hover:not(:disabled) {
-    border-color: var(--color-gold-400);
-    color: var(--color-gold-300);
+    border-color: var(--color-accent-300);
+    color: var(--color-accent-200);
   }
 
   /* ---------- Inputs ---------- */
@@ -187,9 +194,10 @@
     padding: 0.7rem 0.9rem;
     border-radius: 0.6rem;
     color: var(--color-steel-100);
-    background: rgba(6, 11, 24, 0.55);
-    border: 1px solid rgba(176, 189, 212, 0.2);
+    background: rgba(18, 18, 18, 0.88);
+    border: 1px solid rgba(184, 186, 189, 0.24);
     outline: none;
+    caret-color: var(--color-accent-300);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
@@ -198,8 +206,8 @@
   }
 
   .input-metal:focus {
-    border-color: var(--color-gold-400);
-    box-shadow: 0 0 0 3px rgba(228, 191, 74, 0.18);
+    border-color: var(--color-accent-300);
+    box-shadow: 0 0 0 3px rgba(200, 30, 35, 0.24);
   }
 
   /* ---------- Pillar teaser (landing) ---------- */
@@ -207,11 +215,11 @@
     border-radius: 0.5rem 0.5rem 0 0;
     background: linear-gradient(
       90deg,
-      #2a3a63 0%,
-      #5b6f9c 35%,
-      #8fa0c4 50%,
-      #4a5d8a 70%,
-      #1c2a4d 100%
+      #232325 0%,
+      #434447 35%,
+      #76787c 50%,
+      #434447 70%,
+      #232325 100%
     );
     box-shadow:
       inset 0 0 0 1px rgba(255, 255, 255, 0.08),
@@ -219,17 +227,11 @@
   }
 
   .pillar-cap {
-    background: linear-gradient(180deg, #f6e7ad, #b68a1b);
+    background: linear-gradient(180deg, #e66c71, #c81e23);
   }
 
   .float-slow {
     animation: float 6s ease-in-out infinite;
-  }
-}
-
-@keyframes shine {
-  to {
-    background-position: 200% center;
   }
 }
 
