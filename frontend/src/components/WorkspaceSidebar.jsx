@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import {
   Activity,
-  BookOpenCheck,
+  CalendarDays,
   ChevronDown,
+  ClipboardList,
+  Flag,
   LayoutDashboard,
   Menu,
+  Megaphone,
   Rocket,
   UserRound,
   UsersRound,
@@ -69,7 +72,7 @@ export default function WorkspaceSidebar() {
 
       <aside
         id="workspace-sidebar"
-        className={`${mobileOpen ? 'mt-3 block' : 'hidden'} lg:mt-0 lg:block`}
+        className={`${mobileOpen ? 'mt-3 block' : 'hidden'} max-h-[calc(100vh-7rem)] overflow-y-auto lg:mt-0 lg:block`}
         aria-label="Workspace sidebar"
       >
         <div className="metal-card overflow-hidden border-steel-200/25 p-3 sm:p-4">
@@ -99,17 +102,46 @@ export default function WorkspaceSidebar() {
                   onClick={closeMenu}
                 />
                 <SidebarItem
-                  to="/learning"
-                  label="Learning"
-                  icon={BookOpenCheck}
-                  active={pathname === '/learning'}
+                  to="/tasks"
+                  label="Tasks"
+                  icon={ClipboardList}
+                  active={pathname === '/tasks'}
                   onClick={closeMenu}
                 />
+                <SidebarItem
+                  to="/milestones"
+                  label="Milestones"
+                  icon={Flag}
+                  active={pathname === '/milestones'}
+                  onClick={closeMenu}
+                />
+                <SidebarItem
+                  to="/calendar"
+                  label="Calendar"
+                  icon={CalendarDays}
+                  active={pathname === '/calendar'}
+                  onClick={closeMenu}
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="px-3 pb-2 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-steel-500">
+                Team
+              </p>
+              <div className="space-y-1">
                 <SidebarItem
                   to="/activity"
                   label="Activity"
                   icon={Activity}
                   active={pathname === '/activity'}
+                  onClick={closeMenu}
+                />
+                <SidebarItem
+                  to="/announcements"
+                  label="Announcements"
+                  icon={Megaphone}
+                  active={pathname === '/announcements'}
                   onClick={closeMenu}
                 />
               </div>

@@ -1,4 +1,6 @@
 import User from '../models/User.js';
+import Notification from '../models/Notification.js';
+import Task from '../models/Task.js';
 import { POSTS } from '../utils/posts.js';
 
 // @desc    Get all users (optionally filter by ?post= or ?search=)
@@ -108,6 +110,8 @@ export const deleteUser = async (req, res, next) => {
       throw new Error('User not found');
     }
 
+    await Task.updateMany({ assignedTo: user._id }, { $set: { assignedTo: null } });
+    await Notification.deleteMany({ recipient: user._id });
     await user.deleteOne();
     res.json({ success: true, message: 'User deleted' });
   } catch (error) {

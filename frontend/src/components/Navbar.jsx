@@ -1,14 +1,65 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Rocket } from 'lucide-react';
+import { Bell, LayoutDashboard, LogOut, Rocket } from 'lucide-react';
+import api from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationCountError, setNotificationCountError] = useState(false);
 
   const onLanding = pathname === '/';
-  const onWorkspacePage = ['/dashboard', '/admin', '/learning', '/activity'].includes(pathname);
+  const onWorkspacePage = [
+    '/dashboard',
+    '/admin',
+    '/learning',
+    '/activity',
+    '/tasks',
+    '/milestones',
+    '/calendar',
+    '/announcements',
+    '/notifications',
+  ].includes(pathname);
   const home = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/auth';
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let active = true;
+
+    api
+      .get('/workspace/notifications', { params: { unread: 'true' } })
+      .then(({ data }) => {
+        if (!Number.isInteger(data.unreadCount)) {
+          throw new Error('The server returned an invalid unread notification count.');
+        }
+        if (active) {
+          setUnreadCount(data.unreadCount);
+          setNotificationCountError(false);
+        }
+      })
+      .catch(() => {
+        if (active) setNotificationCountError(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    const handleNotificationUpdate = (event) => {
+      if (!Number.isInteger(event.detail) || event.detail < 0) return;
+      setUnreadCount(event.detail);
+      setNotificationCountError(false);
+    };
+
+    window.addEventListener('launchpad:notifications-updated', handleNotificationUpdate);
+    return () => {
+      window.removeEventListener('launchpad:notifications-updated', handleNotificationUpdate);
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-steel-300/10 bg-royal-950/70 backdrop-blur-xl">
@@ -54,6 +105,36 @@ export default function Navbar() {
                   {user.name}
                 </span>
               )}
+              <Link
+                to="/notifications"
+                className="btn btn-ghost relative h-10 w-10 p-0"
+                aria-label={
+                  notificationCountError
+                    ? 'Notifications, unread count unavailable'
+                    : `Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`
+                }
+                title={
+                  notificationCountError
+                    ? 'Unread notification count unavailable'
+                    : `${unreadCount} unread notifications`
+                }
+              >
+                <Bell size={17} aria-hidden="true" />
+                {unreadCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full border-2 border-royal-950 bg-gold-400 px-1 text-[0.62rem] font-bold leading-none text-royal-950"
+                  >
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
+                {notificationCountError && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-royal-950 bg-rose-300"
+                  />
+                )}
+              </Link>
               <button
                 type="button"
                 onClick={logout}

@@ -8,6 +8,7 @@ import {
   UsersRound,
 } from 'lucide-react';
 import api from '../api/axios.js';
+import ProjectTeam from '../components/ProjectTeam.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -200,6 +201,8 @@ export default function AdminDashboard() {
           </p>
           <p className="ml-auto text-steel-400">Signed in as {user?.name}</p>
         </section>
+
+        <ProjectTeam />
 
         {actionError && (
           <div

@@ -1,4 +1,4 @@
-import { Activity, BookOpenCheck } from 'lucide-react';
+import { BookOpenCheck } from 'lucide-react';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 
 const sections = {
@@ -7,12 +7,6 @@ const sections = {
     icon: BookOpenCheck,
     description:
       'A home for your team’s learning materials and LMS progress. Lessons and progress tracking are not connected yet.',
-  },
-  activity: {
-    title: 'Team activity',
-    icon: Activity,
-    description:
-      'A place for team updates and activity tracking. Activity data is not available in the backend yet.',
   },
 };
 
@@ -46,8 +40,8 @@ export default function WorkspacePlaceholder({ section }) {
               This area is not connected yet.
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-steel-300">
-              Navigation is ready, but there is no {section === 'learning' ? 'learning content' : 'activity feed'} to show yet.
-              You can continue using the workspace menu to return to your dashboard.
+              Navigation is ready, but learning content is not connected yet. You can continue using
+              the workspace menu to return to your dashboard.
             </p>
           </div>
         </div>

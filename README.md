@@ -1,14 +1,19 @@
 # 🚀 LaunchPad
 
-All-in-one collaboration hub for hackathon teams, with role-based access, an integrated LMS, and activity tracking.
+All-in-one collaboration hub for hackathon teams, with role-based access, shared planning, tasks, and team updates.
 
 ## Features
 
 - **Authentication and authorization**: separate member and admin login, JWT-based sessions
-- **Role-based posts**: admins assign designations (Lead, Senior UI Developer, ML Expert, ...) from a dropdown
+- **Role-based designations**: admins assign team roles (Lead, Senior UI Developer, ML Expert, ...) from a dropdown
+- **Task board**: admins assign work and due dates; members update the status of their own tasks
+- **Project milestones**: shared checkpoints with dates and progress tracking
+- **Project team hierarchy**: active members arranged by project post, with photos when available
+- **Team calendar**: events, task deadlines, and milestones in a month view
+- **Announcements and notifications**: admins publish team updates; members receive an inbox notification
+- **Activity feed**: a shared timeline of task, milestone, event, and announcement changes
 - **Team Pillars** *(planned)*: 3D pillars showing each member's photo, name and post
 - **Integrated LMS** *(planned)*: courses, progress tracking and certificates
-- **Activity tracking** *(planned)*: current project per member, announcements, admin-assigned task board
 
 ## Tech Stack
 
@@ -43,6 +48,7 @@ npm install
 cp .env.example .env      # then edit the values
 npm run seed:admin        # creates the first admin account
 npm run dev               # http://localhost:5000
+npm test                  # validates workflow model schemas
 ```
 
 ### 3. Frontend
@@ -86,11 +92,26 @@ npm run dev               # http://localhost:5173
 | PATCH  | `/api/users/:id/post`   | Admin   | Assign a post                         |
 | PATCH  | `/api/users/:id/status` | Admin   | Activate or deactivate                |
 | DELETE | `/api/users/:id`        | Admin   | Delete a user                         |
+| GET    | `/api/workspace/team` | Private | Active team members for the current project |
+| GET    | `/api/workspace/tasks` | Private | Admins see all tasks; members see assigned tasks |
+| POST   | `/api/workspace/tasks` | Admin   | Create and assign a task               |
+| PATCH  | `/api/workspace/tasks/:id` | Private | Update task; members may change status only |
+| DELETE | `/api/workspace/tasks/:id` | Admin | Delete a task                          |
+| GET    | `/api/workspace/milestones` | Private | List team milestones                  |
+| POST/PATCH/DELETE | `/api/workspace/milestones` and `/api/workspace/milestones/:id` | Admin | Manage milestones |
+| GET    | `/api/workspace/events` | Private | List calendar events (`?from=`, `?to=`) |
+| POST/PATCH/DELETE | `/api/workspace/events` and `/api/workspace/events/:id` | Admin | Manage calendar events |
+| GET    | `/api/workspace/activity` | Private | View recent team activity             |
+| GET    | `/api/workspace/announcements` | Private | List team announcements            |
+| POST/PATCH/DELETE | `/api/workspace/announcements` and `/api/workspace/announcements/:id` | Admin | Manage announcements |
+| GET    | `/api/workspace/notifications` | Private | View the current user's inbox      |
+| PATCH  | `/api/workspace/notifications/:id/read` | Private | Mark an owned notification as read |
+| PATCH  | `/api/workspace/notifications/read-all` | Private | Mark all owned notifications as read |
 
 ## Access Model
 
-- **Member:** self-registers, views dashboard, pillars, LMS and assigned tasks.
-- **Admin:** created only via the seed script. Assigns posts, posts announcements, assigns tasks, manages courses.
+- **Member:** self-registers, views the dashboard and current project team, uses the shared calendar, reads announcements and activity, manages assigned task status, and manages their own notifications.
+- **Admin:** created only via the seed script. Manages member access, tasks, milestones, calendar events, and announcements.
 
 ## Project Structure
 
@@ -104,9 +125,9 @@ launchpad/
 
 - [X] Phase 1: Backend foundation (auth, User model, admin APIs)
 - [X] Phase 2: Frontend foundation (theme, landing page, auth page)
-- [ ] Phase 3: Dashboard and admin panel
+- [X] Phase 3: Dashboard and admin panel
 - [ ] Phase 4: Team Pillars with photo upload
-- [ ] Phase 5: Activity tracking (current project, announcements, task board)
+- [X] Phase 5: Team workflows (tasks, milestones, calendar, announcements, activity, notifications)
 - [ ] Phase 6: LMS (courses, progress, certificates)
 - [ ] Phase 7: Polish and deployment
 
