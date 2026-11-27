@@ -1,0 +1,157 @@
+import { useState } from 'react';
+import {
+  Activity,
+  BookOpenCheck,
+  ChevronDown,
+  LayoutDashboard,
+  Menu,
+  Rocket,
+  UserRound,
+  UsersRound,
+} from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+
+function SidebarItem({ to, label, icon: Icon, active, onClick }) {
+  return (
+    <Link
+      to={to}
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className={`group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-royal-950 ${
+        active
+          ? 'border-gold-300/30 bg-[linear-gradient(115deg,rgba(246,231,173,0.18),rgba(212,167,44,0.07))] text-gold-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+          : 'border-transparent text-steel-300 hover:border-steel-300/15 hover:bg-steel-300/[0.06] hover:text-steel-100'
+      }`}
+    >
+      <span
+        className={`grid size-9 shrink-0 place-items-center rounded-lg border transition-colors ${
+          active
+            ? 'gold-bg border-gold-200/60 text-royal-950 shadow-[0_6px_14px_-8px_rgba(246,231,173,0.8)]'
+            : 'border-steel-300/15 bg-steel-300/[0.06] text-steel-400 group-hover:text-gold-200'
+        }`}
+      >
+        <Icon size={17} aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {active && <span className="size-1.5 rounded-full bg-gold-200" aria-hidden="true" />}
+    </Link>
+  );
+}
+
+export default function WorkspaceSidebar() {
+  const { user } = useAuth();
+  const { pathname, hash } = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const isAdmin = user?.role === 'admin';
+  const home = isAdmin ? '/admin' : '/dashboard';
+  const closeMenu = () => setMobileOpen(false);
+
+  return (
+    <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+      <button
+        type="button"
+        aria-expanded={mobileOpen}
+        aria-controls="workspace-sidebar"
+        onClick={() => setMobileOpen((open) => !open)}
+        className="metal-card flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-steel-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 lg:hidden"
+      >
+        <span className="flex items-center gap-3">
+          <Menu size={18} className="text-gold-300" aria-hidden="true" />
+          Workspace menu
+        </span>
+        <ChevronDown
+          size={17}
+          className={`text-steel-300 transition-transform ${mobileOpen ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+
+      <aside
+        id="workspace-sidebar"
+        className={`${mobileOpen ? 'mt-3 block' : 'hidden'} lg:mt-0 lg:block`}
+        aria-label="Workspace sidebar"
+      >
+        <div className="metal-card overflow-hidden border-steel-200/25 p-3 sm:p-4">
+          <div className="flex items-center gap-3 border-b border-steel-300/15 px-2 pb-4 pt-2">
+            <span className="gold-bg grid size-11 shrink-0 place-items-center rounded-xl border border-gold-200/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_8px_18px_-10px_rgba(228,191,74,0.8)]">
+              <Rocket size={19} className="text-royal-950" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-display text-base font-semibold text-steel-100">Workspace</p>
+              <p className="mt-0.5 truncate text-xs text-steel-400">
+                {isAdmin ? 'Team administration' : 'Member tools'}
+              </p>
+            </div>
+          </div>
+
+          <nav aria-label="Workspace navigation" className="mt-4 space-y-5">
+            <div>
+              <p className="px-3 pb-2 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-steel-500">
+                Workspace
+              </p>
+              <div className="space-y-1">
+                <SidebarItem
+                  to={home}
+                  label="Overview"
+                  icon={LayoutDashboard}
+                  active={pathname === home && !hash}
+                  onClick={closeMenu}
+                />
+                <SidebarItem
+                  to="/learning"
+                  label="Learning"
+                  icon={BookOpenCheck}
+                  active={pathname === '/learning'}
+                  onClick={closeMenu}
+                />
+                <SidebarItem
+                  to="/activity"
+                  label="Activity"
+                  icon={Activity}
+                  active={pathname === '/activity'}
+                  onClick={closeMenu}
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="px-3 pb-2 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-steel-500">
+                {isAdmin ? 'Administration' : 'Account'}
+              </p>
+              <SidebarItem
+                to={isAdmin ? '/admin#roster' : '/dashboard#profile'}
+                label={isAdmin ? 'Team members' : 'My profile'}
+                icon={isAdmin ? UsersRound : UserRound}
+                active={
+                  isAdmin
+                    ? pathname === '/admin' && hash === '#roster'
+                    : pathname === '/dashboard' && hash === '#profile'
+                }
+                onClick={closeMenu}
+              />
+            </div>
+          </nav>
+
+          <div className="mt-5 flex min-w-0 items-center gap-3 border-t border-steel-300/15 px-2 pt-4">
+            <span
+              aria-hidden="true"
+              className="grid size-9 shrink-0 place-items-center rounded-lg border border-steel-300/20 bg-[linear-gradient(145deg,rgba(207,216,232,0.2),rgba(17,31,69,0.95))] text-xs font-semibold text-steel-100"
+            >
+              {(user?.name || 'M')
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((part) => part[0]?.toUpperCase())
+                .join('')}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-steel-100">{user?.name}</p>
+              <p className="mt-0.5 text-xs capitalize text-steel-400">{user?.role}</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+}

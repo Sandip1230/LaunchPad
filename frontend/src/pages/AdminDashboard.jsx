@@ -8,8 +8,7 @@ import {
   UsersRound,
 } from 'lucide-react';
 import api from '../api/axios.js';
-import Footer from '../components/Footer.jsx';
-import Navbar from '../components/Navbar.jsx';
+import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const getErrorMessage = (error, fallback) =>
@@ -156,9 +155,7 @@ export default function AdminDashboard() {
   ).length;
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <main className="mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-7 lg:pt-14">
+    <WorkspaceLayout>
         <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0 flex-1">
             <h1 className="break-words font-display text-2xl font-semibold tracking-tight text-steel-100 sm:text-4xl">
@@ -271,7 +268,11 @@ export default function AdminDashboard() {
           </div>
         </section>
 
-        <section aria-labelledby="roster-heading" className="metal-card mt-5">
+        <section
+          id="roster"
+          aria-labelledby="roster-heading"
+          className="metal-card mt-5 scroll-mt-24"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-steel-300/15 px-5 py-4 sm:px-6">
             <div className="flex items-center gap-3">
               <div className="grid size-10 place-items-center rounded-xl border border-steel-300/20 bg-steel-300/[0.07] text-gold-200">
@@ -423,8 +424,6 @@ export default function AdminDashboard() {
             </div>
           )}
         </section>
-      </main>
-      <Footer />
-    </div>
+    </WorkspaceLayout>
   );
 }

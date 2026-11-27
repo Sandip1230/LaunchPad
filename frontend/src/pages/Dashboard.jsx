@@ -1,6 +1,5 @@
 import { BriefcaseBusiness, CircleUserRound, ShieldCheck, UserRound } from 'lucide-react';
-import Footer from '../components/Footer.jsx';
-import Navbar from '../components/Navbar.jsx';
+import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const getInitials = (name = '') =>
@@ -19,9 +18,7 @@ export default function Dashboard() {
   const project = user?.currentProject?.trim();
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <main className="mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-7 lg:pt-14">
+    <WorkspaceLayout>
         <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0 flex-1">
             <h1 className="break-words font-display text-2xl font-semibold tracking-tight text-steel-100 sm:text-4xl">
@@ -38,8 +35,9 @@ export default function Dashboard() {
         </div>
 
         <section
+          id="profile"
           aria-label="Member profile and assignment"
-          className="metal-card p-6 sm:p-8 lg:p-10"
+          className="metal-card scroll-mt-24 p-6 sm:p-8 lg:p-10"
         >
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)]">
             <div className="flex min-w-0 items-start gap-4 sm:gap-5">
@@ -111,8 +109,6 @@ export default function Dashboard() {
             activity will appear here as those workspace areas are brought online.
           </p>
         </section>
-      </main>
-      <Footer />
-    </div>
+    </WorkspaceLayout>
   );
 }
