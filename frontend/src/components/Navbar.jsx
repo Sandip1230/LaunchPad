@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LogOut, Rocket } from 'lucide-react';
+import { LayoutDashboard, LogOut, Rocket } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Navbar() {
@@ -16,7 +16,7 @@ export default function Navbar() {
           <span className="gold-bg grid h-9 w-9 place-items-center rounded-lg shadow-lg shadow-gold-500/30">
             <Rocket size={19} className="text-royal-950" />
           </span>
-          <span className="gold-text font-display text-xl font-bold tracking-wide">
+          <span className="gold-text hidden font-display text-xl font-bold tracking-wide sm:inline">
             LaunchPad
           </span>
         </Link>
@@ -38,12 +38,22 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           {user ? (
             <>
-              <Link to={home} className="btn btn-ghost">
-                Dashboard
+              <Link
+                to={home}
+                className="btn btn-ghost h-10 w-10 p-0 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
+                aria-label="Open dashboard"
+              >
+                <LayoutDashboard size={16} aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">Dashboard</span>
               </Link>
-              <button onClick={logout} className="btn btn-gold">
-                <LogOut size={16} />
-                Logout
+              <button
+                type="button"
+                onClick={logout}
+                className="btn btn-gold h-10 w-10 p-0 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
+                aria-label="Sign out"
+              >
+                <LogOut size={16} aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">Logout</span>
               </button>
             </>
           ) : (
