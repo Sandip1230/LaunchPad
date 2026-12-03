@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle inner gold frame matching LaunchPad favicon -->
+    <group
+        android:translateX="22"
+        android:translateY="22">
+        <path
+            android:pathData="M19,42 L39,22 M29,22 H39 V32"
+            android:strokeColor="#FFF0C45B"
+            android:strokeWidth="3.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M16,49 H48 M20,43 H30"
+            android:strokeColor="#FF71859D"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFF0C45B"
+            android:pathData="M19,39.5 A2.5,2.5 0 1,1 18.999,39.5 Z" />
+    </group>
+</vector>

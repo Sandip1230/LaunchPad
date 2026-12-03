@@ -9,13 +9,23 @@ export default function Footer() {
           <span className="font-display tracking-wide text-steel-200">LaunchPad</span>
         </div>
         <p>© {CURRENT_YEAR} LaunchPad. Built for hackathon teams.</p>
-        <button
-          type="button"
-          className="text-xs underline underline-offset-4 transition hover:text-accent-200"
-          onClick={() => window.dispatchEvent(new Event('launchpad:cookie-settings'))}
-        >
-          Cookie settings
-        </button>
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <a
+            href="https://github.com/Sandip1230/LaunchPad/releases/latest"
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs underline underline-offset-4 transition hover:text-accent-200"
+          >
+            Android App
+          </a>
+          <button
+            type="button"
+            className="text-xs underline underline-offset-4 transition hover:text-accent-200"
+            onClick={() => window.dispatchEvent(new Event('launchpad:cookie-settings'))}
+          >
+            Cookie settings
+          </button>
+        </div>
       </div>
     </footer>
   );

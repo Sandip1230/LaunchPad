@@ -4,6 +4,7 @@ import {
   Bell,
   CalendarDays,
   ClipboardList,
+  Download,
   Flag,
   Megaphone,
   ShieldCheck,
@@ -11,6 +12,9 @@ import {
 import Navbar from '../components/Navbar.jsx';
 import Footer from '../components/Footer.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+
+const ANDROID_APK_URL =
+  'https://github.com/Sandip1230/LaunchPad/releases/latest/download/LaunchPad.apk';
 
 const features = [
   {
@@ -95,6 +99,10 @@ export default function Landing() {
             <Link to={home} className="btn btn-primary btn-lg">
               {user ? 'Open workspace' : 'Join the team'}
             </Link>
+            <a href={ANDROID_APK_URL} className="btn btn-ghost btn-lg" rel="noreferrer">
+              <Download size={18} aria-hidden="true" />
+              Download Android App
+            </a>
             <a href="#how" className="btn btn-ghost btn-lg">
               See how it works
             </a>
@@ -227,9 +235,15 @@ export default function Landing() {
           <p className="mt-4 max-w-2xl text-base leading-7 text-steel-300">
             Sign in to join your team, or open the lead workspace to start assigning work.
           </p>
-          <Link to={home} className="btn btn-primary btn-lg mt-6">
-            {user ? 'Open workspace' : 'Get started'}
-          </Link>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to={home} className="btn btn-primary btn-lg">
+              {user ? 'Open workspace' : 'Get started'}
+            </Link>
+            <a href={ANDROID_APK_URL} className="btn btn-ghost btn-lg" rel="noreferrer">
+              <Download size={18} aria-hidden="true" />
+              Download Android APK
+            </a>
+          </div>
         </div>
       </section>
 

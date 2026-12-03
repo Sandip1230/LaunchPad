@@ -1,6 +1,15 @@
 # 🚀 LaunchPad
 
-All-in-one collaboration hub for hackathon teams, with role-based access, shared planning, tasks, and team updates.
+All-in-one collaboration hub for hackathon teams, with role-based access, shared planning, tasks, and team updates — available on **Web** and **Android**.
+
+## 📱 Download Android App
+
+Install LaunchPad directly on any Android 8.0+ device from the latest GitHub Release:
+
+- **Direct APK Download:** [`LaunchPad.apk`](https://github.com/Sandip1230/LaunchPad/releases/latest/download/LaunchPad.apk)
+- **All Releases & Notes:** [GitHub Releases](https://github.com/Sandip1230/LaunchPad/releases/latest)
+
+To build from source, see [`android/README.md`](android/README.md).
 
 ## Features
 
@@ -22,9 +31,10 @@ All-in-one collaboration hub for hackathon teams, with role-based access, shared
 | Layer    | Technology                                                       |
 | -------- | ---------------------------------------------------------------- |
 | Frontend | React, Vite, Tailwind CSS v4, React Router, Framer Motion, Axios |
+| Android  | Kotlin, Jetpack Compose, Material Design 3, OkHttp, DataStore    |
 | Backend  | Node.js, Express                                                 |
 | Database | MongoDB with Mongoose                                            |
-| Auth     | Google OAuth 2.0, JWT, bcryptjs                                  |
+| Auth     | Google OAuth 2.0, Credential Manager, JWT, bcryptjs              |
 
 **Theme:** royal blue-grey metallic with gold accents.
 
@@ -162,6 +172,7 @@ Project-scoped requests carry the selected project ID in the `X-Project-Id` head
 
 ```
 launchpad/
+├── android/    # Native Kotlin + Jetpack Compose Android app (see android/README.md)
 ├── backend/    # Express API (config, controllers, middleware, models, routes, scripts, utils)
 └── frontend/   # React app (api, context, components, pages)
 ```
