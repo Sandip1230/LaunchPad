@@ -43,7 +43,7 @@ function MemberRow({ member }) {
       ) : (
         <span
           aria-hidden="true"
-          className="grid size-7 shrink-0 place-items-center rounded-full border border-accent-300/30 bg-[linear-gradient(145deg,rgba(200,30,35,0.75),rgba(35,35,37,0.95))] text-[0.6rem] font-semibold text-white"
+          className="accent-bg grid size-7 shrink-0 place-items-center rounded-full border border-accent-300/30 text-[0.6rem] font-semibold text-white"
         >
           {getInitials(member.name)}
         </span>

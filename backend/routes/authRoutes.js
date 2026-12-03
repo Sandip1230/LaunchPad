@@ -4,6 +4,7 @@ import {
   registerMember,
   loginMember,
   loginAdmin,
+  loginWithGoogle,
   getMe,
 } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
@@ -22,6 +23,7 @@ const authLimiter = rateLimit({
 router.post('/register', authLimiter, registerMember);
 router.post('/login', authLimiter, loginMember);
 router.post('/admin/login', authLimiter, loginAdmin);
+router.post('/google', authLimiter, loginWithGoogle);
 router.get('/me', protect, getMe);
 
 export default router;

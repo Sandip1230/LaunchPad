@@ -32,7 +32,7 @@ export default function WorkspacePlaceholder({ section }) {
 
       <section className="metal-card p-6 sm:p-9">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <span className="grid size-14 shrink-0 place-items-center rounded-2xl border border-steel-200/25 bg-[linear-gradient(145deg,rgba(184,186,189,0.18),rgba(35,35,37,0.95))] text-accent-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_12px_22px_-16px_rgba(0,0,0,0.9)]">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl border border-steel-200/25 bg-graphite-800 text-accent-200 shadow-md">
             <Icon size={24} aria-hidden="true" />
           </span>
           <div>

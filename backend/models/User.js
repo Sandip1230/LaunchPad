@@ -21,8 +21,14 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
+      required: [function passwordRequired() { return !this.googleId; }, 'Password is required'],
       minlength: [8, 'Password must be at least 8 characters'],
+      select: false,
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
       select: false,
     },
     role: {
@@ -30,13 +36,13 @@ const userSchema = new mongoose.Schema(
       enum: ROLES,
       default: 'member',
     },
-    // Designation assigned by an admin (shown on the Pillars page later)
+    // Designation assigned by the lead and used to personalize the workspace
     post: {
       type: String,
       enum: POSTS,
       default: 'Unassigned',
     },
-    // Profile photo URL (upload added in Phase 4)
+    // Profile photo URL (from Google when available)
     photo: {
       type: String,
       default: '',
@@ -63,7 +69,7 @@ userSchema.pre('save', async function () {
 });
 
 userSchema.methods.matchPassword = async function (enteredPassword) {
-  return bcrypt.compare(enteredPassword, this.password);
+  return this.password ? bcrypt.compare(enteredPassword, this.password) : false;
 };
 
 const User = mongoose.model('User', userSchema);

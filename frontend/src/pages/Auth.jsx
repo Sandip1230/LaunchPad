@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { GoogleLogin } from '@react-oauth/google';
 import { Eye, EyeOff, Loader, Lock, Mail, Rocket, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
 
 function Field({ icon: Icon, right, ...props }) {
   return (
@@ -18,7 +21,7 @@ function Field({ icon: Icon, right, ...props }) {
 }
 
 export default function Auth() {
-  const { user, loading, login, register } = useAuth();
+  const { user, loading, login, register, googleLogin } = useAuth();
   const location = useLocation();
 
   const [tab, setTab] = useState('member'); // 'member' | 'admin'
@@ -76,6 +79,27 @@ export default function Auth() {
     }
   };
 
+  const onGoogleSuccess = async ({ credential }) => {
+    if (!credential) {
+      setError('Google did not return a sign-in credential. Please try again.');
+      return;
+    }
+
+    setError('');
+    setSubmitting(true);
+    try {
+      await googleLogin(credential);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Google sign-in failed. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const onGoogleError = () => {
+    setError('Google sign-in was cancelled or could not be completed.');
+  };
+
   const heading = isAdminTab ? 'Admin Portal' : isRegister ? 'Join the team' : 'Welcome back';
   const submitLabel = isAdminTab ? 'Sign in as Admin' : isRegister ? 'Create account' : 'Sign in';
 
@@ -122,9 +146,9 @@ export default function Auth() {
           <h1 className="mt-7 font-display text-2xl font-bold text-steel-100">{heading}</h1>
           <p className="mt-1 text-sm text-steel-400">
             {isAdminTab
-              ? 'Restricted access. Admin accounts are created by the platform owner.'
+              ? 'Use the Google account configured as the team lead, or your admin password.'
               : isRegister
-                ? 'Create your member account to get started.'
+                ? 'Create a member account with your email, password, or Google.'
                 : 'Sign in to continue to your dashboard.'}
           </p>
 
@@ -188,6 +212,34 @@ export default function Auth() {
               {submitLabel}
             </button>
           </form>
+
+          <div className="my-5 flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-steel-500">
+            <span className="h-px flex-1 bg-steel-600/50" />
+            or
+            <span className="h-px flex-1 bg-steel-600/50" />
+          </div>
+          {googleClientId ? (
+            <div className="flex min-h-10 justify-center">
+              <GoogleLogin
+                onSuccess={onGoogleSuccess}
+                onError={onGoogleError}
+                text="continue_with"
+                theme="filled_black"
+                shape="rectangular"
+                size="large"
+                width="350"
+              />
+            </div>
+          ) : (
+            <div>
+              <button type="button" disabled className="btn btn-ghost w-full">
+                Continue with Google
+              </button>
+              <p className="mt-2 text-center text-xs text-steel-400">
+                Google sign-in needs VITE_GOOGLE_CLIENT_ID in frontend/.env.
+              </p>
+            </div>
+          )}
 
           {!isAdminTab && (
             <p className="mt-6 text-center text-sm text-steel-400">

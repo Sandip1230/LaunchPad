@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Activity,
+  Bell,
+  CalendarDays,
   ClipboardList,
-  Crown,
-  GraduationCap,
+  Flag,
   Megaphone,
-  Rocket,
   ShieldCheck,
 } from 'lucide-react';
 import Navbar from '../components/Navbar.jsx';
@@ -16,59 +15,49 @@ import { useAuth } from '../context/AuthContext.jsx';
 const features = [
   {
     icon: ShieldCheck,
-    title: 'Role-based access',
-    text: 'Admins assign posts and control who can see and do what across the platform.',
-  },
-  {
-    icon: Crown,
-    title: 'Team Pillars',
-    text: 'Every designation stands as a pillar with the member’s photo, name and post.',
-  },
-  {
-    icon: GraduationCap,
-    title: 'Integrated LMS',
-    text: 'Learn together with courses, tracked progress and downloadable certificates.',
+    title: 'A clear team roster',
+    text: 'Teammates join their own accounts. The lead assigns designations and manages access.',
   },
   {
     icon: ClipboardList,
-    title: 'Admin task board',
-    text: 'Tasks are assigned by admins only, then tracked from To Do to Done.',
+    title: 'Work with an owner',
+    text: 'Leads assign tasks and due dates; teammates update the status of their own work.',
+  },
+  {
+    icon: Flag,
+    title: 'Milestones that matter',
+    text: 'Keep shared checkpoints and progress visible as the demo deadline gets closer.',
+  },
+  {
+    icon: CalendarDays,
+    title: 'One team calendar',
+    text: 'Bring events, milestone dates, and task deadlines into a shared schedule.',
   },
   {
     icon: Megaphone,
-    title: 'Announcements',
-    text: 'Broadcast important updates so nobody on the team misses them.',
+    title: 'Updates people can find',
+    text: 'Publish team announcements and keep a readable record of what changed.',
   },
   {
-    icon: Activity,
-    title: 'Activity tracking',
-    text: 'See the project each member is working on, right now.',
+    icon: Bell,
+    title: 'Useful notifications',
+    text: 'Give teammates an inbox for new assignments and important team updates.',
   },
 ];
 
 const steps = [
-  { n: '01', title: 'Admin sets up the team', text: 'Sign in through the admin portal and prepare the workspace.' },
-  { n: '02', title: 'Members join', text: 'Teammates register and get their post assigned by an admin.' },
-  { n: '03', title: 'Learn, build, track', text: 'Complete courses, pick up tasks and keep the team in sync.' },
+  { title: 'The lead signs in', text: 'The configured team lead opens the admin workspace and reviews the roster.' },
+  { title: 'Teammates join', text: 'Members create an account with email and password or continue with Google.' },
+  { title: 'Work gets an owner', text: 'The lead assigns a designation and tasks; each teammate tracks their own progress.' },
 ];
 
 const posts = [
   'Lead',
-  'Co-Lead',
-  'Senior UI Developer',
-  'Junior UI Developer',
-  'Senior Backend Developer',
-  'Junior Backend Developer',
-  'ML Expert',
-  'Junior ML Expert',
   'UI/UX Designer',
-  'Mentor',
-];
-
-const pillars = [
-  { label: 'Sr. UI Dev', initials: 'SU', height: 'h-44' },
-  { label: 'Lead', initials: 'LD', height: 'h-60' },
-  { label: 'ML Expert', initials: 'ML', height: 'h-36' },
+  'Frontend Developer',
+  'Backend Developer',
+  'ML Expert',
+  'QA Engineer',
 ];
 
 const fadeUp = {
@@ -84,125 +73,126 @@ export default function Landing() {
     <div className="min-h-screen">
       <Navbar />
 
-      {/* ---------- Hero ---------- */}
-      <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-20 lg:grid-cols-2">
+      <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-16 sm:px-6 sm:pt-20 lg:grid-cols-2 lg:gap-16">
         <motion.div
           initial="hidden"
           animate="show"
           variants={fadeUp}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-accent-400/30 bg-accent-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-accent-300">
-            <Rocket size={14} /> Hackathon team hub
-          </span>
-
-          <h1 className="mt-6 font-display text-5xl font-black leading-tight sm:text-6xl">
-            <span className="accent-text">LaunchPad</span>
+          <h1 className="max-w-3xl font-display text-4xl font-bold leading-tight text-steel-100 sm:text-5xl lg:text-6xl">
+            LaunchPad.
             <br />
-            <span className="metal-text">Where teams take off.</span>
+            <span className="text-accent-200">Build in sync.</span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-steel-300">
-            An all-in-one collaboration hub for hackathon teams, with role-based access, an
-            integrated LMS and live activity tracking.
+          <p className="mt-6 max-w-xl text-base leading-7 text-steel-300 sm:text-lg">
+            Give your hackathon team one clear place to assign work, track milestones, and keep
+            important updates visible—from the first build to the final demo.
           </p>
 
-          <div className="mt-9 flex flex-wrap gap-4">
+          <div className="mt-8 flex flex-wrap gap-3">
             <Link to={home} className="btn btn-primary btn-lg">
-              {user ? 'Open dashboard' : 'Get started'}
+              {user ? 'Open workspace' : 'Join the team'}
             </Link>
-            <a href="#features" className="btn btn-ghost btn-lg">
-              Explore features
+            <a href="#how" className="btn btn-ghost btn-lg">
+              See how it works
             </a>
           </div>
         </motion.div>
 
-        {/* Pillar teaser */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.15 }}
-          className="metal-card float-slow p-8"
-        >
-          <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-steel-400">
-            Team Pillars
-          </p>
-          <div className="flex items-end justify-center gap-6 pt-8">
-            {pillars.map((p) => (
-              <div key={p.label} className="flex flex-col items-center gap-2">
-                <div className="pillar-cap grid h-12 w-12 place-items-center rounded-full text-sm font-bold text-white ring-2 ring-accent-300/60">
-                  {p.initials}
-                </div>
-                <div className={`pillar-body w-16 ${p.height}`} />
-                <span className="text-xs text-steel-300">{p.label}</span>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-      </section>
-
-      {/* ---------- Features ---------- */}
-      <section id="features" className="mx-auto max-w-7xl px-5 py-20">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-bold sm:text-4xl">
-            <span className="metal-text">Everything your team needs</span>
-          </h2>
-          <p className="mt-4 text-steel-400">
-            One platform for access, learning and day-to-day coordination.
-          </p>
-        </div>
-
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map(({ icon: Icon, title, text }, i) => (
-            <motion.div
-              key={title}
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.5, delay: i * 0.06 }}
-              className="metal-card p-7"
-            >
-              <span className="accent-bg grid h-12 w-12 place-items-center rounded-xl shadow-lg shadow-accent-500/20">
-                <Icon size={22} className="text-white" />
-              </span>
-              <h3 className="mt-5 text-lg font-semibold text-steel-100">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-steel-400">{text}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- How it works ---------- */}
-      <section id="how" className="mx-auto max-w-7xl px-5 py-20">
-        <h2 className="text-center font-display text-3xl font-bold sm:text-4xl">
-          <span className="metal-text">How it works</span>
-        </h2>
-
-        <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {steps.map((s) => (
-            <div key={s.n} className="metal-card p-7">
-              <span className="accent-text font-display text-4xl font-black">{s.n}</span>
-              <h3 className="mt-4 text-lg font-semibold text-steel-100">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-steel-400">{s.text}</p>
+        <section aria-label="Sample workspace preview" className="metal-card p-5 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-steel-600/50 pb-5">
+            <div>
+              <p className="text-sm font-medium text-steel-400">Sample workspace</p>
+              <h2 className="mt-1 font-display text-2xl font-semibold text-steel-100">
+                Demo week
+              </h2>
             </div>
+            <span className="rounded-full border border-accent-300/40 bg-accent-700/25 px-3 py-1 text-xs font-semibold text-accent-200">
+              Example
+            </span>
+          </div>
+
+          <div className="divide-y divide-steel-600/40">
+            <div className="flex items-start gap-4 py-4">
+              <ClipboardList size={19} className="mt-1 shrink-0 text-accent-200" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-semibold text-steel-100">Polish the demo flow</p>
+                <p className="mt-1 text-sm text-steel-400">Task · assigned by the lead</p>
+              </div>
+              <span className="ml-auto shrink-0 text-sm text-steel-300">In progress</span>
+            </div>
+            <div className="flex items-start gap-4 py-4">
+              <Flag size={19} className="mt-1 shrink-0 text-accent-200" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-semibold text-steel-100">Feature freeze</p>
+                <p className="mt-1 text-sm text-steel-400">Milestone · Friday</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 pt-4">
+              <Megaphone size={19} className="mt-1 shrink-0 text-accent-200" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-semibold text-steel-100">Build night at 6</p>
+                <p className="mt-1 text-sm text-steel-400">Announcement · shared with the team</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="features" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-6 sm:py-20">
+        <div className="max-w-2xl">
+          <h2 className="font-display text-3xl font-semibold text-steel-100 sm:text-4xl">
+            The work stays clear.
+          </h2>
+          <p className="mt-4 text-base leading-7 text-steel-300">
+            A practical workspace for the things your team needs to coordinate during a sprint.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map(({ icon: Icon, title, text }) => (
+            <article key={title} className="border-t border-steel-600/60 py-6">
+              <div className="flex items-center gap-3">
+                <Icon size={19} className="shrink-0 text-accent-200" aria-hidden="true" />
+                <h3 className="text-lg font-semibold text-steel-100">{title}</h3>
+              </div>
+              <p className="mt-3 max-w-prose text-sm leading-6 text-steel-300">{text}</p>
+            </article>
           ))}
         </div>
       </section>
 
-      {/* ---------- Roles ---------- */}
-      <section id="roles" className="mx-auto max-w-4xl px-5 py-20 text-center">
-        <h2 className="font-display text-3xl font-bold sm:text-4xl">
-          <span className="metal-text">A post for everyone</span>
+      <section id="how" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-6 sm:py-20">
+        <h2 className="font-display text-3xl font-semibold text-steel-100 sm:text-4xl">
+          A simple team rhythm.
         </h2>
-        <p className="mt-4 text-steel-400">
-          Admins assign each member a designation from a dropdown.
+
+        <ol className="mt-8 grid gap-8 md:grid-cols-3">
+          {steps.map((step, index) => (
+            <li key={step.title} className="border-t border-accent-400/60 pt-5">
+              <p className="text-sm font-semibold text-accent-200">Step {index + 1}</p>
+              <h3 className="mt-3 text-xl font-semibold text-steel-100">{step.title}</h3>
+              <p className="mt-2 max-w-prose text-sm leading-6 text-steel-300">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="roles" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-6 sm:py-20">
+        <h2 className="font-display text-3xl font-semibold text-steel-100 sm:text-4xl">
+          Clear ownership, from day one.
+        </h2>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-steel-300">
+          Teammates can join before their responsibilities are set. The lead assigns a designation
+          from the roster, then gives each piece of work a clear owner.
         </p>
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
+        <div className="mt-7 flex flex-wrap gap-2.5">
           {posts.map((p) => (
             <span
               key={p}
-              className="rounded-full border border-steel-300/20 bg-white/5 px-4 py-2 text-sm text-steel-200 transition hover:border-accent-400/60 hover:text-accent-300"
+              className="rounded-full border border-steel-500/50 px-3.5 py-2 text-sm text-steel-200"
             >
               {p}
             </span>
@@ -210,18 +200,16 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ---------- CTA ---------- */}
-      <section className="mx-auto max-w-5xl px-5 pb-24">
-        <div className="metal-card px-8 py-14 text-center">
-          <h2 className="font-display text-3xl font-bold sm:text-4xl">
-            <span className="accent-text">Ready for liftoff?</span>
+      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6">
+        <div className="border-y border-steel-600/60 py-10 sm:py-12">
+          <h2 className="font-display text-3xl font-semibold text-steel-100 sm:text-4xl">
+            Make the next sprint easier to run.
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-steel-300">
-            Join your team on LaunchPad and keep everyone aligned from the first commit to the
-            final demo.
+          <p className="mt-4 max-w-2xl text-base leading-7 text-steel-300">
+            Sign in to join your team, or open the lead workspace to start assigning work.
           </p>
-          <Link to={home} className="btn btn-primary btn-lg mt-8">
-            {user ? 'Open dashboard' : 'Join LaunchPad'}
+          <Link to={home} className="btn btn-primary btn-lg mt-6">
+            {user ? 'Open workspace' : 'Get started'}
           </Link>
         </div>
       </section>

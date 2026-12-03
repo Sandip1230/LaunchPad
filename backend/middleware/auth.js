@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { isConfiguredAdminEmail } from '../utils/googleIdentity.js';
 
 // Verifies the Bearer token and attaches the user to req.user
 export const protect = async (req, res, next) => {
@@ -41,7 +42,10 @@ export const protect = async (req, res, next) => {
 
 // Allows only admins (use after protect)
 export const adminOnly = (req, res, next) => {
-  if (req.user && req.user.role === 'admin') {
+  if (
+    req.user?.role === 'admin' &&
+    isConfiguredAdminEmail(req.user.email, process.env.ADMIN_EMAIL)
+  ) {
     return next();
   }
   res.status(403);

@@ -4,16 +4,16 @@ All-in-one collaboration hub for hackathon teams, with role-based access, shared
 
 ## Features
 
-- **Authentication and authorization**: separate member and admin login, JWT-based sessions
+- **Authentication and authorization**: email/password and Google sign-in, JWT-based sessions
 - **Role-based designations**: admins assign team roles (Lead, Senior UI Developer, ML Expert, ...) from a dropdown
+- **Team roster**: new member accounts appear automatically in the admin roster
 - **Task board**: admins assign work and due dates; members update the status of their own tasks
 - **Project milestones**: shared checkpoints with dates and progress tracking
-- **Project team hierarchy**: active members arranged by project post, with photos when available
+- **Project team hierarchy**: active members arranged by project post, with Google profile photos when available
 - **Team calendar**: events, task deadlines, and milestones in a month view
 - **Announcements and notifications**: admins publish team updates; members receive an inbox notification
 - **Activity feed**: a shared timeline of task, milestone, event, and announcement changes
-- **Team Pillars** *(planned)*: 3D pillars showing each member's photo, name and post
-- **Integrated LMS** *(planned)*: courses, progress tracking and certificates
+- **Daily role-based quotes**: each teammate and the lead see a role-specific quote that rotates at local midnight
 
 ## Tech Stack
 
@@ -22,7 +22,7 @@ All-in-one collaboration hub for hackathon teams, with role-based access, shared
 | Frontend | React, Vite, Tailwind CSS v4, React Router, Framer Motion, Axios |
 | Backend  | Node.js, Express                                                 |
 | Database | MongoDB with Mongoose                                            |
-| Auth     | JWT, bcryptjs                                                    |
+| Auth     | Google OAuth 2.0, JWT, bcryptjs                                  |
 
 **Theme:** royal blue-grey metallic with gold accents.
 
@@ -30,7 +30,7 @@ All-in-one collaboration hub for hackathon teams, with role-based access, shared
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.19+ or 22.12+ (required by Vite 8)
 - MongoDB (local or Atlas)
 
 ### 1. Clone
@@ -45,20 +45,23 @@ cd launchpad
 ```bash
 cd backend
 npm install
-cp .env.example .env      # then edit the values
-npm run seed:admin        # creates the first admin account
+cp .env.example .env      # set MONGO_URI, JWT_SECRET, GOOGLE_CLIENT_ID, ADMIN_EMAIL
 npm run dev               # http://localhost:5000
-npm test                  # validates workflow model schemas
+npm test                  # runs auth and workflow tests
 ```
+
+The first Google sign-in from the configured `ADMIN_EMAIL` creates the lead administrator. Other Google accounts create member accounts. To also enable password-based admin login, set `ADMIN_NAME` and `ADMIN_PASSWORD` and run `npm run seed:admin`.
 
 ### 3. Frontend
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env
+cp .env.example .env      # set VITE_GOOGLE_CLIENT_ID to the same OAuth client ID
 npm run dev               # http://localhost:5173
 ```
+
+Create a Google OAuth 2.0 Web application client in Google Cloud Console. Add your local and production app origins to **Authorized JavaScript origins**. Use that same client ID for backend `GOOGLE_CLIENT_ID` and frontend `VITE_GOOGLE_CLIENT_ID`; keep the owner’s Google email in backend `ADMIN_EMAIL`. Restart both servers after changing environment files.
 
 ## Environment Variables
 
@@ -71,13 +74,16 @@ npm run dev               # http://localhost:5173
 | `JWT_SECRET`                                      | Secret used to sign tokens       |
 | `JWT_EXPIRES_IN`                                  | Token lifetime (e.g. `7d`)     |
 | `CLIENT_URL`                                      | Allowed frontend origin for CORS |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used by the seed script          |
+| `GOOGLE_CLIENT_ID` | Google OAuth 2.0 Web client ID |
+| `ADMIN_EMAIL` | Google account that becomes the lead administrator |
+| `ADMIN_NAME`, `ADMIN_PASSWORD` | Optional password-based admin seed |
 
 ### Frontend (`frontend/.env`)
 
 | Variable         | Description                                          |
 | ---------------- | ---------------------------------------------------- |
 | `VITE_API_URL` | API base URL (default `http://localhost:5000/api`) |
+| `VITE_GOOGLE_CLIENT_ID` | Same Google OAuth 2.0 Web client ID as the backend |
 
 ## API Reference
 
@@ -86,6 +92,7 @@ npm run dev               # http://localhost:5173
 | POST   | `/api/auth/register`    | Public  | Register a member                     |
 | POST   | `/api/auth/login`       | Public  | Member login                          |
 | POST   | `/api/auth/admin/login` | Public  | Admin login                           |
+| POST   | `/api/auth/google` | Public | Verify Google sign-in and create or authenticate an account |
 | GET    | `/api/auth/me`          | Private | Current user                          |
 | GET    | `/api/users`            | Admin   | List users (`?post=`, `?search=`) |
 | GET    | `/api/users/posts`      | Admin   | Assignable posts                      |
@@ -110,8 +117,8 @@ npm run dev               # http://localhost:5173
 
 ## Access Model
 
-- **Member:** self-registers, views the dashboard and current project team, uses the shared calendar, reads announcements and activity, manages assigned task status, and manages their own notifications.
-- **Admin:** created only via the seed script. Manages member access, tasks, milestones, calendar events, and announcements.
+- **Member:** registers with email/password or Google, views the dashboard and current project team, uses the shared calendar, reads announcements and activity, manages assigned task status, and manages their own notifications.
+- **Lead (admin):** the account matching `ADMIN_EMAIL` is granted admin access on Google sign-in. Manages member designations, tasks, milestones, calendar events, and announcements.
 
 ## Project Structure
 
@@ -126,9 +133,9 @@ launchpad/
 - [X] Phase 1: Backend foundation (auth, User model, admin APIs)
 - [X] Phase 2: Frontend foundation (theme, landing page, auth page)
 - [X] Phase 3: Dashboard and admin panel
-- [ ] Phase 4: Team Pillars with photo upload
+- [ ] Phase 4: Team Pillars with photo upload (not available yet)
 - [X] Phase 5: Team workflows (tasks, milestones, calendar, announcements, activity, notifications)
-- [ ] Phase 6: LMS (courses, progress, certificates)
+- [ ] Phase 6: LMS (courses, progress, certificates; not available yet)
 - [ ] Phase 7: Polish and deployment
 
 ## License

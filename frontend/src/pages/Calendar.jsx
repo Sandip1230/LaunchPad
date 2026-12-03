@@ -363,10 +363,10 @@ export default function Calendar() {
                               aria-pressed={selected}
                               aria-current={todayCell ? 'date' : undefined}
                               onClick={() => setSelectedDate(date)}
-                              className={`flex h-full w-full flex-col items-stretch p-1 text-left transition-colors sm:p-1.5 ${selected ? 'bg-accent-400/[0.09] shadow-[inset_0_0_0_1px_rgba(200,30,35,0.5)]' : 'hover:bg-steel-300/[0.045]'}`}
+                              className={`flex h-full w-full flex-col items-stretch p-1 text-left transition-colors sm:p-1.5 ${selected ? 'bg-accent-400/[0.09] shadow-[inset_0_0_0_1px_rgba(217,164,65,0.5)]' : 'hover:bg-steel-300/[0.045]'}`}
                             >
                               <span className="flex items-center justify-between">
-                                <span className={`grid size-6 place-items-center rounded-full text-[0.68rem] font-medium tabular-nums sm:size-7 sm:text-xs ${todayCell ? 'accent-bg font-bold text-white shadow-[0_3px_10px_-4px_rgba(200,30,35,0.7)]' : selected ? 'text-accent-100' : inMonth ? 'text-steel-200' : 'text-steel-500'}`}>{date.getDate()}</span>
+                                <span className={`grid size-6 place-items-center rounded-full text-[0.68rem] font-medium tabular-nums sm:size-7 sm:text-xs ${todayCell ? 'accent-bg font-bold text-white shadow-sm' : selected ? 'text-accent-100' : inMonth ? 'text-steel-200' : 'text-steel-500'}`}>{date.getDate()}</span>
                                 {dayItems.length > 0 && <span className="text-[0.6rem] tabular-nums text-steel-500">{dayItems.length}</span>}
                               </span>
                               <span className="mt-1.5 hidden space-y-1 sm:block">

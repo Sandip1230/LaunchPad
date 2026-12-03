@@ -1,5 +1,6 @@
 import { BriefcaseBusiness, CircleUserRound, ShieldCheck, UserRound } from 'lucide-react';
 import ProjectTeam from '../components/ProjectTeam.jsx';
+import DailyQuote from '../components/DailyQuote.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -35,6 +36,8 @@ export default function Dashboard() {
           </div>
         </div>
 
+        <DailyQuote user={user} />
+
         <section
           id="profile"
           aria-label="Member profile and assignment"
@@ -44,7 +47,7 @@ export default function Dashboard() {
             <div className="flex min-w-0 items-start gap-3">
               <div
                 aria-hidden="true"
-                className="grid size-12 shrink-0 place-items-center rounded-xl border border-accent-300/40 bg-[linear-gradient(145deg,rgba(200,30,35,0.82),rgba(35,35,37,0.92))] text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_24px_-16px_rgba(200,30,35,0.65)]"
+                  className="accent-bg grid size-12 shrink-0 place-items-center rounded-xl border border-accent-200/50 text-base font-semibold text-white shadow-md"
               >
                 {getInitials(name)}
               </div>

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import api from '../api/axios.js';
 import ProjectTeam from '../components/ProjectTeam.jsx';
+import DailyQuote from '../components/DailyQuote.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -61,6 +62,8 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     loadRoster();
+    const refreshInterval = window.setInterval(loadRoster, 10_000);
+    return () => window.clearInterval(refreshInterval);
   }, [loadRoster]);
 
   const refreshRoster = async () => {
@@ -202,6 +205,8 @@ export default function AdminDashboard() {
           <p className="ml-auto text-steel-400">Signed in as {user?.name}</p>
         </section>
 
+        <DailyQuote user={user} />
+
         <ProjectTeam />
 
         {actionError && (
@@ -278,7 +283,7 @@ export default function AdminDashboard() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-steel-300/15 px-5 py-4 sm:px-6">
             <div className="flex items-center gap-3">
-              <div className="grid size-10 place-items-center rounded-xl border border-steel-300/20 bg-steel-300/[0.07] text-accent-200">
+              <div className="grid size-10 place-items-center rounded-xl border border-steel-300/20 bg-graphite-800 text-accent-200">
                 <UsersRound size={19} aria-hidden="true" />
               </div>
               <div>
@@ -286,7 +291,7 @@ export default function AdminDashboard() {
                   Member roster
                 </h2>
                 <p className="text-sm text-steel-400">
-                  Showing {visibleMembers.length} of {members.length}
+                  Showing {visibleMembers.length} of {members.length} · updates every 10 seconds
                 </p>
               </div>
             </div>
@@ -342,7 +347,7 @@ export default function AdminDashboard() {
                           <div className="flex min-w-56 items-center gap-3">
                             <span
                               aria-hidden="true"
-                              className="grid size-10 shrink-0 place-items-center rounded-xl border border-steel-300/20 bg-[linear-gradient(145deg,rgba(184,186,189,0.18),rgba(35,35,37,0.92))] text-xs font-semibold text-steel-100"
+                              className="grid size-10 shrink-0 place-items-center rounded-xl border border-steel-300/20 bg-graphite-800 text-xs font-semibold text-steel-100"
                             >
                               {getInitials(member.name)}
                             </span>

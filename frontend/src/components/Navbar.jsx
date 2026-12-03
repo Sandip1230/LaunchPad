@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, LayoutDashboard, LogOut, Rocket } from 'lucide-react';
+import { Bell, LayoutDashboard, LogOut, Menu, Rocket, X } from 'lucide-react';
 import api from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -9,6 +9,7 @@ export default function Navbar() {
   const { pathname } = useLocation();
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationCountError, setNotificationCountError] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const onLanding = pathname === '/';
   const onWorkspacePage = [
@@ -63,8 +64,8 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-steel-300/10 bg-graphite-950/70 backdrop-blur-xl">
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
-        <Link to="/" className="flex items-center gap-2.5">
+      <nav className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
+        <Link to="/" className="flex items-center gap-2.5" onClick={() => setMobileMenuOpen(false)}>
           <span className="accent-bg grid h-9 w-9 place-items-center rounded-lg shadow-lg shadow-accent-500/30">
             <Rocket size={19} className="text-white" />
           </span>
@@ -88,6 +89,18 @@ export default function Navbar() {
         )}
 
         <div className="flex items-center gap-3">
+          {onLanding && (
+            <button
+              type="button"
+              className="btn btn-ghost h-10 w-10 p-0 md:hidden"
+              aria-label={mobileMenuOpen ? 'Close site navigation' : 'Open site navigation'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-site-navigation"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+            >
+              {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            </button>
+          )}
           {user ? (
             <>
               {!onWorkspacePage && (
@@ -146,11 +159,32 @@ export default function Navbar() {
               </button>
             </>
           ) : (
-            <Link to="/auth" className="btn btn-primary">
+            <Link to="/auth" className="btn btn-primary" onClick={() => setMobileMenuOpen(false)}>
               Sign in
             </Link>
           )}
         </div>
+        {onLanding && mobileMenuOpen && (
+          <div
+            id="mobile-site-navigation"
+            className="absolute inset-x-0 top-full z-50 grid gap-1 border-b border-steel-600/60 bg-graphite-950 px-5 py-3 shadow-xl md:hidden"
+          >
+            {[
+              ['Features', '#features'],
+              ['How it works', '#how'],
+              ['Roles', '#roles'],
+            ].map(([label, href]) => (
+              <a
+                key={href}
+                href={href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-3 text-sm font-medium text-steel-200 hover:bg-graphite-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-300"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        )}
       </nav>
     </header>
   );

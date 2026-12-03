@@ -50,12 +50,18 @@ export function AuthProvider({ children }) {
     return persist(data);
   };
 
+  const googleLogin = async (credential) => {
+    const { data } = await api.post('/auth/google', { credential });
+    return persist(data);
+  };
+
   const value = {
     user,
     loading,
     isAdmin: user?.role === 'admin',
     login,
     register,
+    googleLogin,
     logout,
   };
 
