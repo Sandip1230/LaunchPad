@@ -1,6 +1,7 @@
 import User from '../models/User.js';
 import Task from '../models/Task.js';
 import { POSTS } from '../utils/posts.js';
+import { notifyProjectLead } from '../utils/workspace.js';
 
 // @desc    Get all users (optionally filter by ?post= or ?search=)
 // @route   GET /api/users
@@ -73,18 +74,11 @@ export const assignPost = async (req, res, next) => {
     }
 
     let member = req.project.members.find((entry) => entry.user.toString() === req.params.id);
+    const alreadyMember = Boolean(member);
     if (!member && req.isProjectLead) {
       const user = await User.findOne({ _id: req.params.id, role: 'member', isActive: true });
       if (user) {
-        if (member) {
-          member.primaryDesignation = post;
-          member.additionalDesignations = member.additionalDesignations.filter(
-            (designation) => designation !== post
-          );
-          member.isActive = true;
-        } else {
-          req.project.members.push({ user: user._id, primaryDesignation: post });
-        }
+        req.project.members.push({ user: user._id, primaryDesignation: post });
         await req.project.save();
         member = req.project.members.find((entry) => entry.user.equals(user._id));
       }
@@ -101,6 +95,14 @@ export const assignPost = async (req, res, next) => {
     if (!user) {
       res.status(404);
       throw new Error('Member account not found');
+    }
+    if (!alreadyMember) {
+      await notifyProjectLead(req, req.project, {
+        type: 'member_joined',
+        title: 'A member joined your project',
+        message: `${user.name} joined ${req.project.name} as ${post}.`,
+        link: '/admin#roster',
+      });
     }
     res.json({
       success: true,
@@ -181,10 +183,18 @@ export const setUserStatus = async (req, res, next) => {
       (entry) => entry.user.toString() === req.params.id
     );
     if (!member && req.isProjectLead) {
-      const user = await User.findOne({ _id: req.params.id, role: 'member', isActive: true }).select('_id');
+      const user = await User.findOne({ _id: req.params.id, role: 'member', isActive: true }).select('_id name');
       if (user) {
         req.project.members.push({ user: user._id, isActive });
         await req.project.save();
+        if (isActive) {
+          await notifyProjectLead(req, req.project, {
+            type: 'member_joined',
+            title: 'A member joined your project',
+            message: `${user.name} joined ${req.project.name}.`,
+            link: '/admin#roster',
+          });
+        }
         return res.json({
           success: true,
           message: `Project membership ${isActive ? 'activated' : 'paused'}`,
@@ -203,8 +213,20 @@ export const setUserStatus = async (req, res, next) => {
       throw new Error('User not found');
     }
 
+    const wasActive = member.isActive;
     member.isActive = isActive;
     await req.project.save();
+    if (wasActive !== isActive) {
+      const user = await User.findById(req.params.id).select('name');
+      await notifyProjectLead(req, req.project, {
+        type: isActive ? 'member_joined' : 'member_left',
+        title: isActive ? 'A member joined your project' : 'A member left your project',
+        message: isActive
+          ? `${user?.name || 'A member'} rejoined ${req.project.name}.`
+          : `${user?.name || 'A member'} left ${req.project.name}.`,
+        link: '/admin#roster',
+      });
+    }
 
     res.json({
       success: true,
@@ -245,6 +267,7 @@ export const deleteUser = async (req, res, next) => {
       throw new Error('User not found');
     }
 
+    const user = await User.findById(req.params.id).select('name');
     req.project.members = req.project.members.filter(
       (entry) => entry.user.toString() !== req.params.id
     );
@@ -253,6 +276,12 @@ export const deleteUser = async (req, res, next) => {
       { projectId: req.project._id, assignedTo: req.params.id },
       { $set: { assignedTo: null } }
     );
+    await notifyProjectLead(req, req.project, {
+      type: 'member_left',
+      title: 'A member left your project',
+      message: `${user?.name || 'A member'} was removed from ${req.project.name}.`,
+      link: '/admin#roster',
+    });
     res.json({ success: true, message: 'Member removed from this project' });
   } catch (error) {
     next(error);

@@ -1,5 +1,6 @@
 import Project from '../models/Project.js';
 import { isConfiguredAdminEmail } from '../utils/googleIdentity.js';
+import { hasLeadershipDesignation } from '../utils/leadership.js';
 
 const forbidden = (message) => {
   const error = new Error(message);
@@ -57,6 +58,11 @@ export const requireActiveProject = async (req, res, next) => {
 export const projectLeadOnly = (req, res, next) => {
   if (req.isProjectLead) return next();
   next(forbidden('Project lead access required'));
+};
+
+export const projectLeadershipOnly = (req, res, next) => {
+  if (req.isProjectLead || hasLeadershipDesignation(req.projectMembership)) return next();
+  next(forbidden('Project leadership access required'));
 };
 
 export const workspaceOwnerOnly = (req, res, next) => {

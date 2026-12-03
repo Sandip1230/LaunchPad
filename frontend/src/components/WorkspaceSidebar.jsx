@@ -155,12 +155,12 @@ export default function WorkspaceSidebar() {
 
             <div>
               <p className="px-3 pb-2 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-steel-500">
-                {isWorkspaceOwner ? 'Administration' : 'Account'}
+                {isWorkspaceOwner ? 'Administration' : canManageProject ? 'Project lead' : 'Account'}
               </p>
-              {isWorkspaceOwner && (
+              {canManageProject && (
                 <SidebarItem
                   to="/projects"
-                  label="Projects"
+                  label={isWorkspaceOwner ? 'Projects' : 'Project settings'}
                   icon={FolderKanban}
                   active={pathname === '/projects'}
                   onClick={closeMenu}

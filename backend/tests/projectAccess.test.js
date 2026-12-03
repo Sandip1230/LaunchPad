@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import mongoose from 'mongoose';
-import { canAccessProject, isProjectLead } from '../middleware/projectAccess.js';
+import {
+  canAccessProject,
+  isProjectLead,
+  projectLeadershipOnly,
+} from '../middleware/projectAccess.js';
 import Project from '../models/Project.js';
+import { hasLeadershipDesignation } from '../utils/leadership.js';
 
 const owner = new mongoose.Types.ObjectId();
 const lead = new mongoose.Types.ObjectId();
@@ -39,4 +44,40 @@ test('memberships retain multiple designations without granting lead permissions
   assert.deepEqual(project.members[1].additionalDesignations, ['QA Engineer']);
   project.members[1].isActive = false;
   assert.equal(canAccessProject(project, member), false);
+});
+
+test('project leadership designations can send team messages without promoting senior roles', () => {
+  assert.equal(
+    hasLeadershipDesignation({
+      primaryDesignation: 'Frontend Developer',
+      additionalDesignations: ['Team Coordinator'],
+    }),
+    true
+  );
+  assert.equal(hasLeadershipDesignation({ primaryDesignation: 'Senior UI Developer' }), false);
+  assert.equal(hasLeadershipDesignation({ primaryDesignation: 'Junior Backend Developer' }), false);
+});
+
+test('only a project lead or leadership-designated member can send team messages', () => {
+  const checkAccess = (req) => {
+    let result;
+    projectLeadershipOnly(req, {}, (error) => { result = error; });
+    return result;
+  };
+
+  assert.equal(checkAccess({ isProjectLead: true }), undefined);
+  assert.equal(
+    checkAccess({
+      isProjectLead: false,
+      projectMembership: { primaryDesignation: 'Operations Coordinator' },
+    }),
+    undefined
+  );
+  assert.equal(
+    checkAccess({
+      isProjectLead: false,
+      projectMembership: { primaryDesignation: 'Junior Backend Developer' },
+    }).status,
+    403
+  );
 });

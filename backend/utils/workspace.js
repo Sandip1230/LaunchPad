@@ -44,6 +44,7 @@ export const notifyUsers = async (
   }));
 
   if (notifications.length) await Notification.insertMany(notifications);
+  return notifications.length;
 };
 
 export const notifyMembers = async (req, notification) => {
@@ -55,9 +56,21 @@ export const notifyMembers = async (req, notification) => {
     role: 'member',
     isActive: true,
   }).select('_id').lean();
-  await notifyUsers(
+  return notifyUsers(
     req,
     members.map((member) => member._id),
     notification
   );
+};
+
+export const notifyProjectLead = async (req, project, notification) => {
+  const leadId = project.lead?._id || project.lead;
+  if (!leadId || leadId.toString() === req.user._id.toString()) return;
+
+  await Notification.create({
+    projectId: project._id,
+    recipient: leadId,
+    createdBy: req.user._id,
+    ...notification,
+  });
 };

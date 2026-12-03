@@ -1,21 +1,23 @@
 import { useState } from 'react';
-import { FolderKanban, LoaderCircle, Plus, UsersRound } from 'lucide-react';
+import { FolderKanban, LoaderCircle, Plus, Save, UsersRound } from 'lucide-react';
 import api from '../api/axios.js';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import useConfirmation from '../components/useConfirmation.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const errorMessage = (error) =>
-  error.response?.data?.message || error.message || 'Could not create the project.';
+  error.response?.data?.message || error.message || 'Could not complete the project update.';
 
 export default function Projects() {
-  const { projects, refreshProjects } = useAuth();
+  const { projects, refreshProjects, activeProjectId, isWorkspaceOwner } = useAuth();
   const [form, setForm] = useState({ name: '', description: '', leadEmail: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [leadEmails, setLeadEmails] = useState({});
   const [leadBusy, setLeadBusy] = useState('');
+  const [projectNames, setProjectNames] = useState({});
+  const [renameBusy, setRenameBusy] = useState('');
   const { confirm, dialog } = useConfirmation();
 
   const createProject = async (event) => {
@@ -58,19 +60,50 @@ export default function Projects() {
     }
   };
 
+  const renameProject = async (event, project) => {
+    event.preventDefault();
+    const name = (projectNames[project._id] ?? project.name).trim();
+    if (!name || name.length > 120) {
+      setError('Project name must be between 1 and 120 characters.');
+      return;
+    }
+    if (name === project.name) return;
+
+    setRenameBusy(project._id);
+    setError('');
+    setNotice('');
+    try {
+      const { data } = await api.patch(`/projects/${project._id}`, { name });
+      if (data.project?._id !== project._id || data.project.name !== name) {
+        throw new Error('The server did not confirm the project name change.');
+      }
+      await refreshProjects(activeProjectId);
+      setProjectNames((current) => ({ ...current, [project._id]: name }));
+      setNotice(`Project renamed to ${name}.`);
+    } catch (requestError) {
+      setError(errorMessage(requestError));
+    } finally {
+      setRenameBusy('');
+    }
+  };
+
   return (
     <WorkspaceLayout>
       <header className="mb-7">
-        <h1 className="font-display text-3xl font-semibold text-steel-100 sm:text-4xl">Projects</h1>
+        <h1 className="font-display text-3xl font-semibold text-steel-100 sm:text-4xl">
+          {isWorkspaceOwner ? 'Projects' : 'Project settings'}
+        </h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-steel-300">
-          Create separate team spaces and assign a lead to each one.
+          {isWorkspaceOwner
+            ? 'Create team spaces, rename projects, and assign their leads.'
+            : 'Update the name of a project you lead.'}
         </p>
       </header>
 
       {error && <p className="mb-4 rounded-xl border border-rose-300/25 bg-rose-400/[0.08] px-4 py-3 text-sm text-rose-100" role="alert">{error}</p>}
       {notice && <p className="mb-4 rounded-xl border border-emerald-300/25 bg-emerald-400/[0.08] px-4 py-3 text-sm text-emerald-100" role="status">{notice}</p>}
 
-      <form onSubmit={createProject} className="metal-card mb-6 space-y-4 p-5 sm:p-6">
+      {isWorkspaceOwner && <form onSubmit={createProject} className="metal-card mb-6 space-y-4 p-5 sm:p-6">
         <h2 className="font-display text-xl font-semibold text-steel-100">Create a project</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <label>
@@ -90,7 +123,7 @@ export default function Projects() {
           {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
           {busy ? 'Creating…' : 'Create project'}
         </button>
-      </form>
+      </form>}
 
       <section aria-label="Your projects" className="space-y-3">
         {projects.map((project) => (
@@ -99,17 +132,36 @@ export default function Projects() {
               <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-accent-300/20 bg-accent-400/[0.08] text-accent-200">
                 <FolderKanban size={18} aria-hidden="true" />
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <h2 className="truncate font-semibold text-steel-100">{project.name}</h2>
                 <p className="text-sm text-steel-400">Lead: {project.lead?.name || project.lead?.email || 'Not set'}</p>
-                <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); changeLead(project._id); }}>
-                  <label className="sr-only" htmlFor={`lead-${project._id}`}>New lead email for {project.name}</label>
-                  <input id={`lead-${project._id}`} required type="email" className="input-metal min-h-10 w-64 max-w-full py-2 text-sm" placeholder="New lead’s registered email" value={leadEmails[project._id] || ''} onChange={(event) => setLeadEmails((current) => ({ ...current, [project._id]: event.target.value }))} />
-                  <button type="submit" className="btn btn-ghost py-2 text-xs" disabled={leadBusy === project._id}>
-                    {leadBusy === project._id ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : null}
-                    Change lead
-                  </button>
-                </form>
+                {(project.isLead || project.isOwner) && (
+                  <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => renameProject(event, project)}>
+                    <label className="sr-only" htmlFor={`project-name-${project._id}`}>Rename {project.name}</label>
+                    <input
+                      id={`project-name-${project._id}`}
+                      required
+                      maxLength={120}
+                      className="input-metal min-h-10 w-64 max-w-full py-2 text-sm"
+                      value={projectNames[project._id] ?? project.name}
+                      onChange={(event) => setProjectNames((current) => ({ ...current, [project._id]: event.target.value }))}
+                    />
+                    <button type="submit" className="btn btn-ghost py-2 text-xs" disabled={renameBusy === project._id}>
+                      {renameBusy === project._id ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}
+                      {renameBusy === project._id ? 'Saving…' : 'Save name'}
+                    </button>
+                  </form>
+                )}
+                {isWorkspaceOwner && (
+                  <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); changeLead(project._id); }}>
+                    <label className="sr-only" htmlFor={`lead-${project._id}`}>New lead email for {project.name}</label>
+                    <input id={`lead-${project._id}`} required type="email" className="input-metal min-h-10 w-64 max-w-full py-2 text-sm" placeholder="New lead’s registered email" value={leadEmails[project._id] || ''} onChange={(event) => setLeadEmails((current) => ({ ...current, [project._id]: event.target.value }))} />
+                    <button type="submit" className="btn btn-ghost py-2 text-xs" disabled={leadBusy === project._id}>
+                      {leadBusy === project._id ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : null}
+                      Change lead
+                    </button>
+                  </form>
+                )}
               </div>
             </div>
             <span className="inline-flex items-center gap-2 text-sm text-steel-300">

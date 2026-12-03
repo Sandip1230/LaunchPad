@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BriefcaseBusiness, CircleUserRound, ShieldCheck, UserRound } from 'lucide-react';
 import { LoaderCircle, Upload } from 'lucide-react';
 import api from '../api/axios.js';
@@ -20,12 +20,17 @@ export default function Dashboard() {
   const { user, activeProject, updateUser } = useAuth();
   const [photoError, setPhotoError] = useState('');
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState('');
   const name = user?.name?.trim() || 'Member';
   const firstName = name.split(/\s+/)[0];
   const designation = activeProject?.primaryDesignation && activeProject.primaryDesignation !== 'Unassigned'
     ? activeProject.primaryDesignation
     : 'Not assigned yet';
   const project = activeProject?.name || user?.currentProject?.trim();
+
+  useEffect(() => () => {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+  }, [photoPreview]);
 
   const uploadPhoto = async (event) => {
     const file = event.target.files?.[0];
@@ -37,16 +42,20 @@ export default function Dashboard() {
     }
 
     setPhotoBusy(true);
+    setPhotoPreview(URL.createObjectURL(file));
     setPhotoError('');
     try {
       const { data } = await api.post('/profile/photo', file, {
         headers: { 'Content-Type': file.type },
+        transformRequest: [(body) => body],
       });
       if (typeof data.photo !== 'string' || !data.photo) {
         throw new Error('The server did not return the saved profile photo.');
       }
       updateUser({ photo: data.photo });
+      setPhotoPreview('');
     } catch (error) {
+      setPhotoPreview('');
       setPhotoError(error.response?.data?.message || error.message || 'Could not upload your photo.');
     } finally {
       setPhotoBusy(false);
@@ -79,8 +88,8 @@ export default function Dashboard() {
         >
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)]">
             <div className="flex min-w-0 items-start gap-3">
-              {user?.photo ? (
-                <img src={photoUrl(user.photo)} alt="" className="size-12 shrink-0 rounded-xl border border-accent-300/30 object-cover" />
+              {photoPreview || user?.photo ? (
+                <img src={photoUrl(photoPreview || user.photo)} alt="" className="size-12 shrink-0 rounded-xl border border-accent-300/30 object-cover" />
               ) : (
                 <div aria-hidden="true" className="accent-bg grid size-12 shrink-0 place-items-center rounded-xl border border-accent-200/50 text-base font-semibold text-white shadow-md">
                   {getInitials(name)}

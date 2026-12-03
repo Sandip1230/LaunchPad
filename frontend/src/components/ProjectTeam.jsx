@@ -3,6 +3,7 @@ import { LoaderCircle, UsersRound } from 'lucide-react';
 import api from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { photoUrl } from '../utils/photoUrl.js';
+import { getDesignationRank, sortTeamMembers } from '../utils/teamHierarchy.js';
 
 const tiers = [
   { label: 'Project lead', className: 'mx-auto max-w-sm', rank: 0 },
@@ -10,15 +11,6 @@ const tiers = [
   { label: 'Team leadership', className: 'sm:grid-cols-2 lg:grid-cols-3', rank: 2 },
   { label: 'Project team', className: 'sm:grid-cols-2 lg:grid-cols-3', rank: 3 },
 ];
-
-const getRank = (post = '') => {
-  const normalized = post.trim().toLowerCase();
-  if (normalized === 'lead') return 0;
-  if (normalized === 'co-lead') return 1;
-  if (normalized === 'unassigned') return 4;
-  if (/(lead|manager|founder|owner|mentor|coordinator)/.test(normalized)) return 2;
-  return 3;
-};
 
 const getInitials = (name = '') =>
   name
@@ -33,27 +25,34 @@ function MemberRow({ member }) {
   const hasPhoto = member.photo && !photoFailed;
 
   return (
-    <li className="flex min-w-0 items-center gap-2 border-b border-steel-300/10 px-1 py-0.5 last:border-b-0">
+    <li className="group flex min-w-0 items-center gap-3 border-b border-steel-300/12 px-2 py-2 last:border-b-0 transition-colors hover:bg-white/[0.035]">
       {hasPhoto ? (
         <img
           src={photoUrl(member.photo)}
           alt=""
           referrerPolicy="no-referrer"
           onError={() => setPhotoFailed(true)}
-          className="size-7 shrink-0 rounded-full border border-steel-300/20 object-cover"
+          className="size-10 shrink-0 rounded-xl border border-steel-300/20 object-cover"
         />
       ) : (
         <span
           aria-hidden="true"
-          className="accent-bg grid size-7 shrink-0 place-items-center rounded-full border border-accent-300/30 text-[0.6rem] font-semibold text-white"
+          className="accent-bg grid size-10 shrink-0 place-items-center rounded-xl border border-accent-300/30 text-xs font-semibold text-white"
         >
           {getInitials(member.name)}
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-xs font-medium text-steel-100">{member.name}</span>
-        <span className="block truncate text-[0.65rem] text-steel-400">
-          {[member.post && member.post !== 'Unassigned' ? member.post : 'Unassigned', ...(member.additionalDesignations || [])].join(' · ')}
+        <span className="block truncate text-sm font-semibold text-steel-100">{member.name}</span>
+        <span className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
+          <span className="max-w-full truncate rounded-md border border-accent-300/20 bg-accent-400/[0.07] px-1.5 py-0.5 text-[0.65rem] font-medium text-accent-100">
+            {member.post && member.post !== 'Unassigned' ? member.post : 'Unassigned'}
+          </span>
+          {member.additionalDesignations?.length > 0 && (
+            <span className="min-w-0 break-words text-[0.65rem] text-steel-400">
+              Also {member.additionalDesignations.join(' · ')}
+            </span>
+          )}
         </span>
       </span>
     </li>
@@ -61,7 +60,7 @@ function MemberRow({ member }) {
 }
 
 export default function ProjectTeam({ currentProject = '' }) {
-  const { activeProjectId } = useAuth();
+  const { activeProjectId, user } = useAuth();
   const [members, setMembers] = useState([]);
   const [project, setProject] = useState(currentProject);
   const [loading, setLoading] = useState(true);
@@ -91,14 +90,9 @@ export default function ProjectTeam({ currentProject = '' }) {
 
   useEffect(() => {
     loadTeam();
-  }, [loadTeam]);
+  }, [loadTeam, user?.photo]);
 
-  const orderedMembers = [...members].sort((a, b) => {
-    const rankDifference = getRank(a.post) - getRank(b.post);
-    if (rankDifference) return rankDifference;
-    const postDifference = (a.post || '').localeCompare(b.post || '');
-    return postDifference || a.name.localeCompare(b.name);
-  });
+  const orderedMembers = sortTeamMembers(members);
 
   return (
     <section aria-labelledby="project-team-heading" className="metal-card mt-3 p-3 sm:p-4">
@@ -134,21 +128,24 @@ export default function ProjectTeam({ currentProject = '' }) {
       ) : orderedMembers.length === 0 ? (
         <p className="py-3 text-sm text-steel-400">No active members are assigned to this project yet.</p>
       ) : (
-        <div className="space-y-1.5" aria-label="Project team hierarchy">
+        <div className="space-y-4" aria-label="Project team hierarchy">
           {tiers.map((tier) => {
             const tierMembers = orderedMembers.filter((member) =>
-              tier.rank === 3 ? getRank(member.post) >= 3 : getRank(member.post) === tier.rank
+              tier.rank === 3
+                ? getDesignationRank(member.post) >= 3
+                : getDesignationRank(member.post) === tier.rank
             );
             if (tierMembers.length === 0) return null;
 
             return (
-              <div key={tier.rank}>
-                <h3 className="mb-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.11em] text-steel-500">
-                  {tier.label}
+              <div key={tier.rank} className="space-y-2">
+                <h3 className="flex items-center gap-2 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-steel-400">
+                  <span>{tier.label}</span>
+                  <span className="tabular-nums text-steel-500">{tierMembers.length}</span>
                 </h3>
-                <ul className={`grid gap-x-4 ${tier.className}`}>
+                <ul className={`grid gap-2 ${tier.className}`}>
                   {tierMembers.map((member) => (
-                    <MemberRow key={member._id} member={member} />
+                    <MemberRow key={`${member._id}-${member.photo || ''}`} member={member} />
                   ))}
                 </ul>
               </div>

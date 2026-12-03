@@ -5,13 +5,13 @@ All-in-one collaboration hub for hackathon teams, with role-based access, shared
 ## Features
 
 - **Authentication and authorization**: email/password and Google sign-in, JWT-based sessions
-- **Workspace and project roles**: the workspace owner creates projects, assigns a project lead, and manages members who can belong to multiple projects
+- **Workspace and project roles**: the workspace owner creates projects and assigns leads; each lead can rename their project and manage its members
 - **Project roster**: registered accounts appear for assignment; each project member can have one primary and multiple additional designations
 - **Task board**: admins assign work and due dates; members update the status of their own tasks
 - **Project milestones**: shared checkpoints with dates and progress tracking
-- **Project team hierarchy and profile photos**: team members are arranged by project designation and can upload JPEG, PNG, or WebP profile photos
+- **Project team hierarchy and profile photos**: project leads appear first, followed by leadership and senior roles before standard, junior, and unassigned members; uploaded profile photos persist across the team
 - **Team calendar**: events, task deadlines, and milestones in a month view
-- **Announcements and notifications**: admins publish team updates; members receive an inbox notification
+- **Announcements and notifications**: active project members receive team messages and announcements; leads receive member join/leave notifications, and project leadership can message the selected team
 - **Activity feed**: a shared timeline of task, milestone, event, and announcement changes
 - **Daily role-based quotes**: each teammate and the lead see a role-specific quote that rotates at local midnight
 - **Learning center**: project leads publish courses and lessons; teammates track progress and print a completion certificate
@@ -118,6 +118,7 @@ The deployment files configure the services, but production readiness still depe
 | POST   | `/api/auth/google` | Public | Verify Google sign-in and create or authenticate an account |
 | GET    | `/api/auth/me`          | Private | Current user                          |
 | GET/POST | `/api/projects` | Private / workspace owner | List projects or create a project with an initial lead |
+| PATCH | `/api/projects/:projectId` | Project lead / owner | Rename a project |
 | PATCH | `/api/projects/:projectId/lead` | Workspace owner | Transfer project lead access |
 | GET | `/api/projects/:projectId/members` | Project lead / owner | List project members |
 | GET    | `/api/users`            | Project lead / owner | List registered users (`?post=`, `?search=`) |
@@ -144,6 +145,7 @@ The deployment files configure the services, but production readiness still depe
 | GET    | `/api/workspace/announcements` | Private | List team announcements            |
 | POST/PATCH/DELETE | `/api/workspace/announcements` and `/api/workspace/announcements/:id` | Admin | Manage announcements |
 | GET    | `/api/workspace/notifications` | Private | View the current user's inbox      |
+| POST | `/api/workspace/messages` | Project leadership | Send a message to active members of the selected project |
 | PATCH  | `/api/workspace/notifications/:id/read` | Private | Mark an owned notification as read |
 | PATCH  | `/api/workspace/notifications/read-all` | Private | Mark all owned notifications as read |
 
@@ -151,6 +153,7 @@ The deployment files configure the services, but production readiness still depe
 
 - **Workspace owner:** the account matching `ADMIN_EMAIL` creates and separates projects, assigns or transfers project leads, and manages the workspace.
 - **Project lead:** an ordinary registered member account with lead access for a specific project. Leads manage their project roster and workflows but cannot access other projects unless separately assigned.
+- **Project leadership:** project leads and members designated as a co-lead, coordinator, manager, founder, owner, or mentor can send messages to the active members of the selected project. Leads receive inbox notices when project membership changes.
 - **Project member:** may join multiple projects, with one primary designation and additional designations per project. Members see only the selected project's tasks, milestones, calendar, announcements, activity, notifications, and learning content; they can update their own task status and course progress.
 
 Project-scoped requests carry the selected project ID in the `X-Project-Id` header. The first owner project is created lazily; existing unscoped workspace records are migrated to that project, while later registrations remain unassigned until a lead adds them.

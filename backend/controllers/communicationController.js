@@ -130,10 +130,33 @@ export const getNotifications = async (req, res, next) => {
     const filter = { projectId: req.project._id, recipient: req.user._id };
     if (req.query.unread === 'true') filter.readAt = null;
     const [notifications, unreadCount] = await Promise.all([
-      Notification.find(filter).sort({ createdAt: -1 }).limit(100),
+      Notification.find(filter)
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .populate('createdBy', 'name'),
       Notification.countDocuments({ ...filter, readAt: null }),
     ]);
     res.json({ success: true, notifications, unreadCount });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const sendTeamMessage = async (req, res, next) => {
+  try {
+    const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';
+    const message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
+    if (!title || title.length > 140 || !message || message.length > 4000) {
+      res.status(400);
+      throw new Error('Provide a title up to 140 characters and a message up to 4,000 characters');
+    }
+
+    const recipientCount = await notifyMembers(req, {
+      type: 'team_message',
+      title,
+      message,
+    });
+    res.status(201).json({ success: true, recipientCount });
   } catch (error) {
     next(error);
   }
@@ -145,7 +168,7 @@ export const markNotificationRead = async (req, res, next) => {
       { _id: req.params.id, projectId: req.project._id, recipient: req.user._id },
       { $set: { readAt: new Date() } },
       { new: true }
-    );
+    ).populate('createdBy', 'name');
     if (!notification) {
       res.status(404);
       throw new Error('Notification not found');

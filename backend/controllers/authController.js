@@ -4,7 +4,7 @@ import { isConfiguredAdminEmail, resolveGoogleIdentity } from '../utils/googleId
 import generateToken from '../utils/generateToken.js';
 import { profilePhotoUrl } from '../utils/profilePhoto.js';
 
-const sanitizeUser = (user) => ({
+export const sanitizeUser = (user) => ({
   _id: user._id,
   name: user.name,
   email: user.email,

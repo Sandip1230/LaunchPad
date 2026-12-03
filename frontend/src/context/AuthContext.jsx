@@ -19,10 +19,11 @@ export function AuthProvider({ children }) {
   const activeProject = projects.find((project) => project._id === activeProjectId) || null;
   const isWorkspaceOwner = user?.role === 'admin';
   const canManageProject = isWorkspaceOwner || Boolean(activeProject?.isLead);
+  const canSendTeamMessages =
+    canManageProject || Boolean(activeProject?.canSendTeamMessages);
 
   const refreshProjects = useCallback(async (preferredProjectId = '') => {
     if (!user) return [];
-    setProjectsLoading(true);
     setProjectsError('');
     try {
       const { data } = await api.get('/projects');
@@ -142,6 +143,7 @@ export function AuthProvider({ children }) {
     isAdmin: user?.role === 'admin',
     isWorkspaceOwner,
     canManageProject,
+    canSendTeamMessages,
     projects,
     projectsLoading,
     projectsError,

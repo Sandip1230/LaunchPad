@@ -1,6 +1,10 @@
 import express from 'express';
 import { protect } from '../middleware/auth.js';
-import { projectLeadOnly, requireActiveProject } from '../middleware/projectAccess.js';
+import {
+  projectLeadOnly,
+  projectLeadershipOnly,
+  requireActiveProject,
+} from '../middleware/projectAccess.js';
 import {
   createAnnouncement,
   deleteAnnouncement,
@@ -9,6 +13,7 @@ import {
   getNotifications,
   markAllNotificationsRead,
   markNotificationRead,
+  sendTeamMessage,
   updateAnnouncement,
 } from '../controllers/communicationController.js';
 import {
@@ -52,6 +57,7 @@ router.patch('/announcements/:id', projectLeadOnly, updateAnnouncement);
 router.delete('/announcements/:id', projectLeadOnly, deleteAnnouncement);
 
 router.get('/notifications', getNotifications);
+router.post('/messages', projectLeadershipOnly, sendTeamMessage);
 router.patch('/notifications/read-all', markAllNotificationsRead);
 router.patch('/notifications/:id/read', markNotificationRead);
 

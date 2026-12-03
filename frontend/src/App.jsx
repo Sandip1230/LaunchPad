@@ -63,7 +63,7 @@ export default function App() {
         <Route
           path="/projects"
           element={
-            <ProtectedRoute adminOnly>
+            <ProtectedRoute projectLeadOnly>
               <Projects />
             </ProtectedRoute>
           }

@@ -8,6 +8,8 @@ import Notification from '../models/Notification.js';
 import Task from '../models/Task.js';
 import { POSTS } from '../utils/posts.js';
 import { isConfiguredAdminEmail } from '../utils/googleIdentity.js';
+import { hasLeadershipDesignation } from '../utils/leadership.js';
+import { notifyProjectLead } from '../utils/workspace.js';
 
 const getDefaultProject = async (owner) => {
   let project = await Project.findOne({ owner: owner._id });
@@ -106,6 +108,10 @@ export const getProjects = async (req, res, next) => {
           additionalDesignations: membership?.additionalDesignations || [],
           isLead: project.lead._id.equals(req.user._id),
           isOwner: project.owner.equals(req.user._id),
+          canSendTeamMessages:
+            project.lead._id.equals(req.user._id) ||
+            project.owner.equals(req.user._id) ||
+            hasLeadershipDesignation(membership),
         };
       }),
     });
@@ -152,6 +158,35 @@ export const createProject = async (req, res, next) => {
         isLead: false,
         isOwner: true,
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateProject = async (req, res, next) => {
+  try {
+    const project = await findManagedProject(req, req.params.projectId);
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    if (!name || name.length > 120) {
+      res.status(400);
+      throw new Error('Project name must be between 1 and 120 characters');
+    }
+
+    project.name = name;
+    try {
+      await project.save();
+    } catch (error) {
+      if (error.code === 11000) {
+        res.status(409);
+        throw new Error('You already have a project with that name');
+      }
+      throw error;
+    }
+
+    res.json({
+      success: true,
+      project: { _id: project._id, name: project.name, description: project.description },
     });
   } catch (error) {
     next(error);
@@ -212,6 +247,7 @@ export const addProjectMember = async (req, res, next) => {
       throw new Error('Use the project lead transfer control to assign lead access');
     }
     const existing = project.members.find((member) => member.user.equals(user._id));
+    const wasActive = Boolean(existing?.isActive);
     if (existing) {
       existing.primaryDesignation = primaryDesignation;
       existing.additionalDesignations = [...new Set(additionalDesignations)];
@@ -224,6 +260,14 @@ export const addProjectMember = async (req, res, next) => {
       });
     }
     await project.save();
+    if (!wasActive) {
+      await notifyProjectLead(req, project, {
+        type: 'member_joined',
+        title: 'A member joined your project',
+        message: `${user.name} joined ${project.name} as ${primaryDesignation}.`,
+        link: '/admin#roster',
+      });
+    }
     res.json({ success: true, message: 'Project membership saved' });
   } catch (error) {
     next(error);
@@ -288,6 +332,12 @@ export const removeProjectMember = async (req, res, next) => {
       res.status(400);
       throw new Error('Assign another project lead before removing the current lead');
     }
+    const member = project.members.find((entry) => entry.user.equals(req.params.userId));
+    if (!member) {
+      res.status(404);
+      throw new Error('Project member not found');
+    }
+    const user = await User.findById(req.params.userId).select('name');
     project.members = project.members.filter(
       (member) => !member.user.equals(req.params.userId)
     );
@@ -296,6 +346,12 @@ export const removeProjectMember = async (req, res, next) => {
       { projectId: project._id, assignedTo: req.params.userId },
       { $set: { assignedTo: null } }
     );
+    await notifyProjectLead(req, project, {
+      type: 'member_left',
+      title: 'A member left your project',
+      message: `${user?.name || 'A member'} was removed from ${project.name}.`,
+      link: '/admin#roster',
+    });
     res.json({ success: true, message: 'Member removed from this project' });
   } catch (error) {
     next(error);

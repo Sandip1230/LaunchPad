@@ -20,7 +20,15 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['task', 'milestone', 'event', 'announcement'],
+      enum: [
+        'task',
+        'milestone',
+        'event',
+        'announcement',
+        'team_message',
+        'member_joined',
+        'member_left',
+      ],
       required: true,
     },
     title: {
@@ -33,7 +41,7 @@ const notificationSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 240,
+      maxlength: 4000,
     },
     link: {
       type: String,

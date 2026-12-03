@@ -31,23 +31,28 @@ export default function Navbar() {
     if (!user) return undefined;
     let active = true;
 
-    api
-      .get('/workspace/notifications', { params: { unread: 'true' } })
-      .then(({ data }) => {
-        if (!Number.isInteger(data.unreadCount)) {
-          throw new Error('The server returned an invalid unread notification count.');
-        }
-        if (active) {
-          setUnreadCount(data.unreadCount);
-          setNotificationCountError(false);
-        }
-      })
-      .catch(() => {
-        if (active) setNotificationCountError(true);
-      });
+    const loadUnreadCount = () => {
+      api
+        .get('/workspace/notifications', { params: { unread: 'true' } })
+        .then(({ data }) => {
+          if (!Number.isInteger(data.unreadCount)) {
+            throw new Error('The server returned an invalid unread notification count.');
+          }
+          if (active) {
+            setUnreadCount(data.unreadCount);
+            setNotificationCountError(false);
+          }
+        })
+        .catch(() => {
+          if (active) setNotificationCountError(true);
+        });
+    };
+    loadUnreadCount();
+    const interval = window.setInterval(loadUnreadCount, 30_000);
 
     return () => {
       active = false;
+      window.clearInterval(interval);
     };
   }, [user, activeProjectId]);
 
