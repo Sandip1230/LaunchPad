@@ -10,6 +10,7 @@ import {
 import api from '../api/axios.js';
 import ProjectTeam from '../components/ProjectTeam.jsx';
 import DailyQuote from '../components/DailyQuote.jsx';
+import ProfilePhotoSettings from '../components/ProfilePhotoSettings.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import useConfirmation from '../components/useConfirmation.jsx';
@@ -72,7 +73,7 @@ function AdditionalDesignationEditor({ member, posts, saving, onSave }) {
 }
 
 export default function AdminDashboard() {
-  const { user, activeProjectId, activeProject } = useAuth();
+  const { user, updateUser, activeProjectId, activeProject } = useAuth();
   const [users, setUsers] = useState([]);
   const [posts, setPosts] = useState([]);
   const [rosterProjectId, setRosterProjectId] = useState('');
@@ -280,6 +281,17 @@ export default function AdminDashboard() {
         </section>
 
         <DailyQuote user={{ ...user, post: activeProject?.primaryDesignation || user?.post }} />
+
+        <section
+          aria-label="Your profile photo"
+          className="mb-6 flex flex-wrap items-center justify-between gap-4 border-y border-steel-300/15 py-4"
+        >
+          <div>
+            <h2 className="font-display text-lg font-semibold text-steel-100">Your profile photo</h2>
+            <p className="mt-1 text-sm text-steel-300">This photo appears on your team roster and profile.</p>
+          </div>
+          <ProfilePhotoSettings user={user} onPhotoUpdated={(photo) => updateUser({ photo })} />
+        </section>
 
         <ProjectTeam />
 
