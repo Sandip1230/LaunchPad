@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   Menu,
   Megaphone,
-  Rocket,
   UserRound,
   UsersRound,
 } from 'lucide-react';
@@ -77,9 +76,7 @@ export default function WorkspaceSidebar() {
       >
         <div className="metal-card overflow-hidden border-steel-200/25 p-3 sm:p-4">
           <div className="flex items-center gap-3 border-b border-steel-300/15 px-2 pb-4 pt-2">
-            <span className="accent-bg grid size-11 shrink-0 place-items-center rounded-xl border border-accent-200/40 shadow-sm">
-              <Rocket size={19} className="text-white" aria-hidden="true" />
-            </span>
+            <img src="/favicon.svg" alt="" className="size-11 shrink-0" />
             <div className="min-w-0">
               <p className="font-display text-base font-semibold text-steel-100">Workspace</p>
               <p className="mt-0.5 truncate text-xs text-steel-400">

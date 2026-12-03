@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, LayoutDashboard, LogOut, Menu, Rocket, X } from 'lucide-react';
+import { Bell, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import api from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -65,10 +65,13 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-steel-300/10 bg-graphite-950/70 backdrop-blur-xl">
       <nav className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
-        <Link to="/" className="flex items-center gap-2.5" onClick={() => setMobileMenuOpen(false)}>
-          <span className="accent-bg grid h-9 w-9 place-items-center rounded-lg shadow-lg shadow-accent-500/30">
-            <Rocket size={19} className="text-white" />
-          </span>
+        <Link
+          to="/"
+          aria-label="LaunchPad home"
+          className="flex items-center gap-2.5"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <img src="/favicon.svg" alt="" className="size-9 shrink-0" />
           <span className="accent-text hidden font-display text-xl font-bold tracking-wide sm:inline">
             LaunchPad
           </span>

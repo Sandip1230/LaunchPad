@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
-import { Eye, EyeOff, Loader, Lock, Mail, Rocket, ShieldCheck, User } from 'lucide-react';
+import { Eye, EyeOff, Loader, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
@@ -111,10 +111,12 @@ export default function Auth() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-md"
       >
-        <Link to="/" className="mb-6 flex items-center justify-center gap-2.5">
-          <span className="accent-bg grid h-10 w-10 place-items-center rounded-lg shadow-lg shadow-accent-500/30">
-            <Rocket size={21} className="text-white" />
-          </span>
+        <Link
+          to="/"
+          aria-label="LaunchPad home"
+          className="mb-6 flex items-center justify-center gap-2.5"
+        >
+          <img src="/favicon.svg" alt="" className="size-10 shrink-0" />
           <span className="accent-text font-display text-2xl font-bold tracking-wide">
             LaunchPad
           </span>
