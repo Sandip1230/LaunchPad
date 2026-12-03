@@ -66,8 +66,8 @@ const fadeUp = {
 };
 
 export default function Landing() {
-  const { user } = useAuth();
-  const home = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/auth';
+  const { user, canManageProject } = useAuth();
+  const home = user ? (canManageProject ? '/admin' : '/dashboard') : '/auth';
 
   return (
     <div className="min-h-screen">
@@ -196,6 +196,25 @@ export default function Landing() {
             >
               {p}
             </span>
+          ))}
+        </div>
+      </section>
+
+      <section id="questions" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 sm:px-6 sm:py-16">
+        <h2 className="font-display text-3xl font-semibold text-steel-100 sm:text-4xl">Common questions.</h2>
+        <div className="mt-6 divide-y divide-steel-600/50 border-y border-steel-600/50">
+          {[
+            ['How does my team get started?', 'Create an account with Google or email. The workspace owner or project lead can then add you to a project and assign your designations.'],
+            ['Can I work on more than one project?', 'Yes. The same account can be added to multiple project spaces. Choose the active project from the workspace menu.'],
+            ['Who can see my project’s work?', 'Project tasks, milestones, events, announcements, and activity are visible only to members of that project and its leads.'],
+          ].map(([question, answer]) => (
+            <details key={question} className="group py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-steel-100 marker:hidden">
+                {question}
+                <span className="text-xl text-accent-200 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-steel-300">{answer}</p>
+            </details>
           ))}
         </div>
       </section>

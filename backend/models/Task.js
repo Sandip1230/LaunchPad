@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const taskSchema = new mongoose.Schema(
   {
+    projectId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Project',
+      required: true,
+      index: true,
+    },
     title: {
       type: String,
       required: [true, 'Task title is required'],
@@ -43,6 +49,6 @@ const taskSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-taskSchema.index({ assignedTo: 1, status: 1, dueDate: 1 });
+taskSchema.index({ projectId: 1, assignedTo: 1, status: 1, dueDate: 1 });
 
 export default mongoose.model('Task', taskSchema);

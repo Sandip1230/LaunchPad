@@ -15,6 +15,7 @@ export const parseDate = (value, label, { optional = false } = {}) => {
 
 export const recordActivity = (req, { action, entityType, entityId, details = '' }) =>
   ActivityEntry.create({
+    projectId: req.project._id,
     actor: req.user._id,
     actorName: req.user.name,
     action,
@@ -33,6 +34,7 @@ export const notifyUsers = async (
     (id) => id !== excludedId
   );
   const notifications = recipientIds.map((recipient) => ({
+    projectId: req.project._id,
     recipient,
     createdBy: req.user._id,
     type,
@@ -45,7 +47,14 @@ export const notifyUsers = async (
 };
 
 export const notifyMembers = async (req, notification) => {
-  const members = await User.find({ role: 'member', isActive: true }).select('_id').lean();
+  const memberIds = req.project.members
+    .filter((member) => member.isActive)
+    .map((member) => member.user);
+  const members = await User.find({
+    _id: { $in: memberIds },
+    role: 'member',
+    isActive: true,
+  }).select('_id').lean();
   await notifyUsers(
     req,
     members.map((member) => member._id),

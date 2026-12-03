@@ -9,6 +9,7 @@ import Notification from '../models/Notification.js';
 import Task from '../models/Task.js';
 
 const userId = new mongoose.Types.ObjectId();
+const projectId = new mongoose.Types.ObjectId();
 const validationError = async (document) => {
   try {
     await document.validate();
@@ -19,20 +20,21 @@ const validationError = async (document) => {
 };
 
 test('tasks require a title and creator and default to todo', async () => {
-  const missingRequired = await validationError(new Task({ createdBy: userId }));
+  const missingRequired = await validationError(new Task({ projectId, createdBy: userId }));
   assert.ok(missingRequired.errors.title);
 
-  const task = new Task({ title: 'Build the demo', createdBy: userId });
+  const task = new Task({ projectId, title: 'Build the demo', createdBy: userId });
   assert.equal(task.status, 'todo');
   assert.equal(await validationError(task), undefined);
 });
 
 test('milestones require a date and only accept supported progress states', async () => {
-  const missingDate = await validationError(new Milestone({ title: 'Feature freeze', createdBy: userId }));
+  const missingDate = await validationError(new Milestone({ projectId, title: 'Feature freeze', createdBy: userId }));
   assert.ok(missingDate.errors.dueDate);
 
   const invalidState = await validationError(new Milestone({
     title: 'Feature freeze',
+    projectId,
     dueDate: new Date('2026-12-01T12:00:00Z'),
     status: 'blocked',
     createdBy: userId,
@@ -43,6 +45,7 @@ test('milestones require a date and only accept supported progress states', asyn
 test('calendar events require a positive time range', async () => {
   const invalidRange = await validationError(new CalendarEvent({
     title: 'Demo rehearsal',
+    projectId,
     startsAt: new Date('2026-12-01T12:00:00Z'),
     endsAt: new Date('2026-12-01T12:00:00Z'),
     createdBy: userId,
@@ -51,6 +54,7 @@ test('calendar events require a positive time range', async () => {
 
   const validEvent = await validationError(new CalendarEvent({
     title: 'Demo rehearsal',
+    projectId,
     startsAt: new Date('2026-12-01T12:00:00Z'),
     endsAt: new Date('2026-12-01T13:00:00Z'),
     createdBy: userId,
@@ -61,11 +65,13 @@ test('calendar events require a positive time range', async () => {
 test('announcements and activity entries reject missing content and invalid types', async () => {
   const missingMessage = await validationError(new Announcement({
     title: 'Team update',
+    projectId,
     createdBy: userId,
   }));
   assert.ok(missingMessage.errors.message);
 
   const invalidActivity = await validationError(new ActivityEntry({
+    projectId,
     actorName: 'Alex',
     action: 'updated',
     entityType: 'profile',
@@ -75,6 +81,7 @@ test('announcements and activity entries reject missing content and invalid type
 
 test('notifications require an owner and supported type', async () => {
   const missingOwner = await validationError(new Notification({
+    projectId,
     type: 'announcement',
     title: 'New update',
     message: 'Read the team post',
@@ -82,6 +89,7 @@ test('notifications require an owner and supported type', async () => {
   assert.ok(missingOwner.errors.recipient);
 
   const invalidType = await validationError(new Notification({
+    projectId,
     recipient: userId,
     type: 'profile',
     title: 'New update',

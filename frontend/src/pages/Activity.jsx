@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Activity as ActivityIcon, CalendarDays, CheckSquare, Flag, LoaderCircle, Megaphone } from 'lucide-react';
 import api from '../api/axios.js';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { formatDateTime } from '../utils/workspaceDates.js';
 
 const icons = {
@@ -13,13 +14,16 @@ const icons = {
 const errorMessage = (error) => error.response?.data?.message || error.message || 'Could not load team activity.';
 
 export default function Activity() {
+  const { activeProjectId } = useAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     try {
-      const response = await api.get('/workspace/activity');
+      const response = await api.get('/workspace/activity', {
+        headers: { 'X-Project-Id': activeProjectId },
+      });
       if (!Array.isArray(response.data.activity)) throw new Error('The server returned an invalid activity feed.');
       setItems(response.data.activity);
       setError('');
@@ -28,7 +32,7 @@ export default function Activity() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeProjectId]);
 
   useEffect(() => { load(); }, [load]);
 

@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const calendarEventSchema = new mongoose.Schema(
   {
+    projectId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Project',
+      required: true,
+      index: true,
+    },
     title: {
       type: String,
       required: [true, 'Event title is required'],
@@ -52,6 +58,6 @@ const calendarEventSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-calendarEventSchema.index({ startsAt: 1, endsAt: 1 });
+calendarEventSchema.index({ projectId: 1, startsAt: 1, endsAt: 1 });
 
 export default mongoose.model('CalendarEvent', calendarEventSchema);

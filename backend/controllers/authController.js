@@ -2,6 +2,7 @@ import User from '../models/User.js';
 import { OAuth2Client } from 'google-auth-library';
 import { isConfiguredAdminEmail, resolveGoogleIdentity } from '../utils/googleIdentity.js';
 import generateToken from '../utils/generateToken.js';
+import { profilePhotoUrl } from '../utils/profilePhoto.js';
 
 const sanitizeUser = (user) => ({
   _id: user._id,
@@ -9,9 +10,25 @@ const sanitizeUser = (user) => ({
   email: user.email,
   role: user.role,
   post: user.post,
-  photo: user.photo,
+  photo: profilePhotoUrl(user),
   currentProject: user.currentProject,
 });
+
+const sanitizeAttribution = (value) => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const fields = {
+    utm_source: 'source',
+    utm_medium: 'medium',
+    utm_campaign: 'campaign',
+    utm_term: 'term',
+    utm_content: 'content',
+  };
+  return Object.fromEntries(
+    Object.entries(fields)
+      .filter(([key]) => typeof value[key] === 'string')
+      .map(([key, field]) => [field, value[key].trim().slice(0, 160)])
+  );
+};
 
 // @desc    Register a new member
 // @route   POST /api/auth/register
@@ -32,7 +49,13 @@ export const registerMember = async (req, res, next) => {
     }
 
     // role is always 'member' here, never taken from the request body
-    const user = await User.create({ name, email, password, role: 'member' });
+    const user = await User.create({
+      name,
+      email,
+      password,
+      role: 'member',
+      attribution: sanitizeAttribution(req.body.attribution),
+    });
 
     res.status(201).json({
       success: true,
@@ -47,7 +70,9 @@ export const registerMember = async (req, res, next) => {
 // Shared credential check
 const authenticate = async (email, password) => {
   if (!email || !password) return null;
-  const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
+  const user = await User.findOne({ email: email.toLowerCase().trim() }).select(
+    '+password +profilePhotoToken +profilePhotoFileId'
+  );
   if (!user) return null;
   const match = await user.matchPassword(password);
   return match ? user : null;
@@ -149,8 +174,12 @@ export const loginWithGoogle = async (req, res, next) => {
 
     const identity = resolveGoogleIdentity(payload, process.env.ADMIN_EMAIL);
     let user =
-      (await User.findOne({ googleId: identity.googleId }).select('+googleId')) ||
-      (await User.findOne({ email: identity.email }).select('+googleId'));
+      (await User.findOne({ googleId: identity.googleId }).select(
+        '+googleId +profilePhotoToken +profilePhotoFileId'
+      )) ||
+      (await User.findOne({ email: identity.email }).select(
+        '+googleId +profilePhotoToken +profilePhotoFileId'
+      ));
 
     if (user?.googleId && user.googleId !== identity.googleId) {
       res.status(409);
@@ -173,6 +202,7 @@ export const loginWithGoogle = async (req, res, next) => {
         photo: identity.photo,
         role: identity.isAdmin ? 'admin' : 'member',
         post: identity.isAdmin ? 'Lead' : 'Unassigned',
+        attribution: sanitizeAttribution(req.body.attribution),
       });
     } else {
       user.googleId = identity.googleId;

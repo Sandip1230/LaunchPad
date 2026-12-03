@@ -5,15 +5,17 @@ All-in-one collaboration hub for hackathon teams, with role-based access, shared
 ## Features
 
 - **Authentication and authorization**: email/password and Google sign-in, JWT-based sessions
-- **Role-based designations**: admins assign team roles (Lead, Senior UI Developer, ML Expert, ...) from a dropdown
-- **Team roster**: new member accounts appear automatically in the admin roster
+- **Workspace and project roles**: the workspace owner creates projects, assigns a project lead, and manages members who can belong to multiple projects
+- **Project roster**: registered accounts appear for assignment; each project member can have one primary and multiple additional designations
 - **Task board**: admins assign work and due dates; members update the status of their own tasks
 - **Project milestones**: shared checkpoints with dates and progress tracking
-- **Project team hierarchy**: active members arranged by project post, with Google profile photos when available
+- **Project team hierarchy and profile photos**: team members are arranged by project designation and can upload JPEG, PNG, or WebP profile photos
 - **Team calendar**: events, task deadlines, and milestones in a month view
 - **Announcements and notifications**: admins publish team updates; members receive an inbox notification
 - **Activity feed**: a shared timeline of task, milestone, event, and announcement changes
 - **Daily role-based quotes**: each teammate and the lead see a role-specific quote that rotates at local midnight
+- **Learning center**: project leads publish courses and lessons; teammates track progress and print a completion certificate
+- **Privacy and interface polish**: consent-based UTM attribution, dark/light theme, expandable FAQs, confirmation dialogs, mobile navigation, loading feedback, and back-to-top control
 
 ## Tech Stack
 
@@ -82,6 +84,8 @@ The frontend is a Vite single-page app for Vercel. The Express API is configured
 
 Email/password member registration can be used before Google OAuth is configured. To create the lead account before then, set `ADMIN_NAME` and a strong, unique `ADMIN_PASSWORD` in Render and run `npm run seed:admin` from the service shell. Once Google OAuth is ready, use the same Web client ID in Render’s `GOOGLE_CLIENT_ID` and Vercel’s `VITE_GOOGLE_CLIENT_ID`; add the Vercel production origin to Google’s **Authorized JavaScript origins**. No redirect URI is required for the popup flow.
 
+The deployment files configure the services, but production readiness still depends on deploying the latest commit and verifying Google sign-in, project membership, role assignment, tasks, course progress, photo uploads, and Atlas connectivity against the live environment.
+
 ## Environment Variables
 
 ### Backend (`backend/.env`)
@@ -113,16 +117,25 @@ Email/password member registration can be used before Google OAuth is configured
 | POST   | `/api/auth/admin/login` | Public  | Admin login                           |
 | POST   | `/api/auth/google` | Public | Verify Google sign-in and create or authenticate an account |
 | GET    | `/api/auth/me`          | Private | Current user                          |
-| GET    | `/api/users`            | Admin   | List users (`?post=`, `?search=`) |
-| GET    | `/api/users/posts`      | Admin   | Assignable posts                      |
-| PATCH  | `/api/users/:id/post`   | Admin   | Assign a post                         |
-| PATCH  | `/api/users/:id/status` | Admin   | Activate or deactivate                |
-| DELETE | `/api/users/:id`        | Admin   | Delete a user                         |
+| GET/POST | `/api/projects` | Private / workspace owner | List projects or create a project with an initial lead |
+| PATCH | `/api/projects/:projectId/lead` | Workspace owner | Transfer project lead access |
+| GET | `/api/projects/:projectId/members` | Project lead / owner | List project members |
+| GET    | `/api/users`            | Project lead / owner | List registered users (`?post=`, `?search=`) |
+| GET    | `/api/users/posts`      | Project lead / owner | Assignable designations |
+| PATCH  | `/api/users/:id/post`   | Project lead / owner | Assign a primary designation |
+| PATCH  | `/api/users/:id/designations` | Project lead / owner | Set additional designations |
+| PATCH  | `/api/users/:id/status` | Project lead / owner | Pause or activate project access |
+| DELETE | `/api/users/:id`        | Project lead / owner | Remove a member from the active project |
+| POST | `/api/profile/photo` | Private | Upload a profile photo (JPEG, PNG, or WebP; maximum 2 MB) |
+| GET | `/api/learning/courses` | Project member | List project courses and personal progress |
+| POST | `/api/learning/courses` | Project lead / owner | Create a course |
+| POST | `/api/learning/courses/:courseId/lessons/:lessonId/complete` | Project member | Record lesson completion |
+| GET | `/api/learning/courses/:courseId/certificate` | Project member | Get a certificate after course completion |
 | GET    | `/api/workspace/team` | Private | Active team members for the current project |
 | GET    | `/api/workspace/tasks` | Private | Admins see all tasks; members see assigned tasks |
-| POST   | `/api/workspace/tasks` | Admin   | Create and assign a task               |
+| POST   | `/api/workspace/tasks` | Project lead / owner | Create and assign a task               |
 | PATCH  | `/api/workspace/tasks/:id` | Private | Update task; members may change status only |
-| DELETE | `/api/workspace/tasks/:id` | Admin | Delete a task                          |
+| DELETE | `/api/workspace/tasks/:id` | Project lead / owner | Delete a task                          |
 | GET    | `/api/workspace/milestones` | Private | List team milestones                  |
 | POST/PATCH/DELETE | `/api/workspace/milestones` and `/api/workspace/milestones/:id` | Admin | Manage milestones |
 | GET    | `/api/workspace/events` | Private | List calendar events (`?from=`, `?to=`) |
@@ -136,8 +149,11 @@ Email/password member registration can be used before Google OAuth is configured
 
 ## Access Model
 
-- **Member:** registers with email/password or Google, views the dashboard and current project team, uses the shared calendar, reads announcements and activity, manages assigned task status, and manages their own notifications.
-- **Lead (admin):** the account matching `ADMIN_EMAIL` is granted admin access on Google sign-in. Manages member designations, tasks, milestones, calendar events, and announcements.
+- **Workspace owner:** the account matching `ADMIN_EMAIL` creates and separates projects, assigns or transfers project leads, and manages the workspace.
+- **Project lead:** an ordinary registered member account with lead access for a specific project. Leads manage their project roster and workflows but cannot access other projects unless separately assigned.
+- **Project member:** may join multiple projects, with one primary designation and additional designations per project. Members see only the selected project's tasks, milestones, calendar, announcements, activity, notifications, and learning content; they can update their own task status and course progress.
+
+Project-scoped requests carry the selected project ID in the `X-Project-Id` header. The first owner project is created lazily; existing unscoped workspace records are migrated to that project, while later registrations remain unassigned until a lead adds them.
 
 ## Project Structure
 
@@ -152,10 +168,30 @@ launchpad/
 - [X] Phase 1: Backend foundation (auth, User model, admin APIs)
 - [X] Phase 2: Frontend foundation (theme, landing page, auth page)
 - [X] Phase 3: Dashboard and admin panel
-- [ ] Phase 4: Team Pillars with photo upload (not available yet)
+- [X] Phase 4: Project team hierarchy and profile photo upload
 - [X] Phase 5: Team workflows (tasks, milestones, calendar, announcements, activity, notifications)
-- [ ] Phase 6: LMS (courses, progress, certificates; not available yet)
-- [ ] Phase 7: Polish and deployment
+- [X] Phase 6: Project-scoped LMS (courses, lessons, progress, printable certificates)
+- [X] Phase 7: Product polish (privacy consent, UTM attribution, theme toggle, mobile navigation, confirmations, FAQs, and responsive states)
+- [ ] Production release verification: deploy the latest frontend/backend and smoke-test live OAuth, MongoDB Atlas, project roles, workflows, photos, and learning progress
+
+## Verification
+
+Run the backend and frontend checks from the repository root:
+
+```bash
+npm --prefix backend test
+npm --prefix frontend test
+npm --prefix frontend run test:e2e
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
+
+Install the Playwright browser once before running end-to-end tests:
+
+```bash
+cd frontend
+npx playwright install chromium
+```
 
 ## License
 

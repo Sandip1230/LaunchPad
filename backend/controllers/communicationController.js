@@ -21,7 +21,7 @@ const requireAnnouncementChanges = (input) => {
 
 export const getActivity = async (req, res, next) => {
   try {
-    const entries = await ActivityEntry.find()
+    const entries = await ActivityEntry.find({ projectId: req.project._id })
       .sort({ createdAt: -1 })
       .limit(75)
       .populate('actor', 'name role');
@@ -33,7 +33,7 @@ export const getActivity = async (req, res, next) => {
 
 export const getAnnouncements = async (req, res, next) => {
   try {
-    const announcements = await Announcement.find()
+    const announcements = await Announcement.find({ projectId: req.project._id })
       .sort({ pinned: -1, createdAt: -1 })
       .limit(100)
       .populate('createdBy', 'name');
@@ -47,6 +47,7 @@ export const createAnnouncement = async (req, res, next) => {
   try {
     const announcement = await Announcement.create({
       ...pickAnnouncementFields(req.body),
+      projectId: req.project._id,
       createdBy: req.user._id,
     });
     await recordActivity(req, {
@@ -61,7 +62,10 @@ export const createAnnouncement = async (req, res, next) => {
       message: announcement.title,
       link: '/announcements',
     });
-    const populated = await Announcement.findById(announcement._id).populate('createdBy', 'name');
+    const populated = await Announcement.findOne({
+      _id: announcement._id,
+      projectId: req.project._id,
+    }).populate('createdBy', 'name');
     res.status(201).json({ success: true, announcement: populated });
   } catch (error) {
     next(error);
@@ -70,7 +74,10 @@ export const createAnnouncement = async (req, res, next) => {
 
 export const updateAnnouncement = async (req, res, next) => {
   try {
-    const announcement = await Announcement.findById(req.params.id);
+    const announcement = await Announcement.findOne({
+      _id: req.params.id,
+      projectId: req.project._id,
+    });
     if (!announcement) {
       res.status(404);
       throw new Error('Announcement not found');
@@ -85,7 +92,10 @@ export const updateAnnouncement = async (req, res, next) => {
       entityId: announcement._id,
       details: announcement.title,
     });
-    const populated = await Announcement.findById(announcement._id).populate('createdBy', 'name');
+    const populated = await Announcement.findOne({
+      _id: announcement._id,
+      projectId: req.project._id,
+    }).populate('createdBy', 'name');
     res.json({ success: true, announcement: populated });
   } catch (error) {
     next(error);
@@ -94,7 +104,10 @@ export const updateAnnouncement = async (req, res, next) => {
 
 export const deleteAnnouncement = async (req, res, next) => {
   try {
-    const announcement = await Announcement.findById(req.params.id);
+    const announcement = await Announcement.findOne({
+      _id: req.params.id,
+      projectId: req.project._id,
+    });
     if (!announcement) {
       res.status(404);
       throw new Error('Announcement not found');
@@ -114,11 +127,11 @@ export const deleteAnnouncement = async (req, res, next) => {
 
 export const getNotifications = async (req, res, next) => {
   try {
-    const filter = { recipient: req.user._id };
+    const filter = { projectId: req.project._id, recipient: req.user._id };
     if (req.query.unread === 'true') filter.readAt = null;
     const [notifications, unreadCount] = await Promise.all([
       Notification.find(filter).sort({ createdAt: -1 }).limit(100),
-      Notification.countDocuments({ recipient: req.user._id, readAt: null }),
+      Notification.countDocuments({ ...filter, readAt: null }),
     ]);
     res.json({ success: true, notifications, unreadCount });
   } catch (error) {
@@ -129,7 +142,7 @@ export const getNotifications = async (req, res, next) => {
 export const markNotificationRead = async (req, res, next) => {
   try {
     const notification = await Notification.findOneAndUpdate(
-      { _id: req.params.id, recipient: req.user._id },
+      { _id: req.params.id, projectId: req.project._id, recipient: req.user._id },
       { $set: { readAt: new Date() } },
       { new: true }
     );
@@ -146,7 +159,7 @@ export const markNotificationRead = async (req, res, next) => {
 export const markAllNotificationsRead = async (req, res, next) => {
   try {
     await Notification.updateMany(
-      { recipient: req.user._id, readAt: null },
+      { recipient: req.user._id, projectId: req.project._id, readAt: null },
       { $set: { readAt: new Date() } }
     );
     res.json({ success: true, message: 'Notifications marked as read' });

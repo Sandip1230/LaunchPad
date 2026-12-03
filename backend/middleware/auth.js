@@ -21,7 +21,9 @@ export const protect = async (req, res, next) => {
       throw new Error('Not authorized, token invalid or expired');
     }
 
-    const user = await User.findById(decoded.id);
+    const user = await User.findById(decoded.id).select(
+      '+profilePhotoFileId +profilePhotoToken'
+    );
 
     if (!user) {
       res.status(401);

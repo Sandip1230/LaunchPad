@@ -1,8 +1,12 @@
+import { useState } from 'react';
 import { BriefcaseBusiness, CircleUserRound, ShieldCheck, UserRound } from 'lucide-react';
+import { LoaderCircle, Upload } from 'lucide-react';
+import api from '../api/axios.js';
 import ProjectTeam from '../components/ProjectTeam.jsx';
 import DailyQuote from '../components/DailyQuote.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { photoUrl } from '../utils/photoUrl.js';
 
 const getInitials = (name = '') =>
   name
@@ -13,11 +17,41 @@ const getInitials = (name = '') =>
     .join('') || 'M';
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, activeProject, updateUser } = useAuth();
+  const [photoError, setPhotoError] = useState('');
+  const [photoBusy, setPhotoBusy] = useState(false);
   const name = user?.name?.trim() || 'Member';
   const firstName = name.split(/\s+/)[0];
-  const designation = user?.post && user.post !== 'Unassigned' ? user.post : 'Not assigned yet';
-  const project = user?.currentProject?.trim();
+  const designation = activeProject?.primaryDesignation && activeProject.primaryDesignation !== 'Unassigned'
+    ? activeProject.primaryDesignation
+    : 'Not assigned yet';
+  const project = activeProject?.name || user?.currentProject?.trim();
+
+  const uploadPhoto = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+      setPhotoError('Choose a JPEG, PNG, or WebP image smaller than 2 MB.');
+      return;
+    }
+
+    setPhotoBusy(true);
+    setPhotoError('');
+    try {
+      const { data } = await api.post('/profile/photo', file, {
+        headers: { 'Content-Type': file.type },
+      });
+      if (typeof data.photo !== 'string' || !data.photo) {
+        throw new Error('The server did not return the saved profile photo.');
+      }
+      updateUser({ photo: data.photo });
+    } catch (error) {
+      setPhotoError(error.response?.data?.message || error.message || 'Could not upload your photo.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   return (
     <WorkspaceLayout>
@@ -36,7 +70,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <DailyQuote user={user} />
+        <DailyQuote user={{ ...user, post: activeProject?.primaryDesignation || user?.post }} />
 
         <section
           id="profile"
@@ -45,12 +79,13 @@ export default function Dashboard() {
         >
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)]">
             <div className="flex min-w-0 items-start gap-3">
-              <div
-                aria-hidden="true"
-                  className="accent-bg grid size-12 shrink-0 place-items-center rounded-xl border border-accent-200/50 text-base font-semibold text-white shadow-md"
-              >
-                {getInitials(name)}
-              </div>
+              {user?.photo ? (
+                <img src={photoUrl(user.photo)} alt="" className="size-12 shrink-0 rounded-xl border border-accent-300/30 object-cover" />
+              ) : (
+                <div aria-hidden="true" className="accent-bg grid size-12 shrink-0 place-items-center rounded-xl border border-accent-200/50 text-base font-semibold text-white shadow-md">
+                  {getInitials(name)}
+                </div>
+              )}
               <div className="min-w-0">
                 <p className="text-xs font-medium text-steel-400">Your profile</p>
                 <h2 className="mt-0.5 break-words font-display text-xl font-semibold text-steel-100 sm:text-2xl">
@@ -61,6 +96,12 @@ export default function Dashboard() {
                   <UserRound size={14} aria-hidden="true" />
                   Member
                 </span>
+                <label className="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-steel-300/20 px-3 text-xs font-medium text-steel-200 transition hover:border-accent-300/40 hover:text-accent-100">
+                  {photoBusy ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <Upload size={15} aria-hidden="true" />}
+                  {photoBusy ? 'Uploading…' : 'Update photo'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={uploadPhoto} disabled={photoBusy} />
+                </label>
+                {photoError && <p className="mt-2 text-xs leading-5 text-rose-200" role="alert">{photoError}</p>}
               </div>
             </div>
 

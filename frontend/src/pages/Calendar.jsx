@@ -18,6 +18,7 @@ import {
 import { Link } from 'react-router-dom';
 import api from '../api/axios.js';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
+import useConfirmation from '../components/useConfirmation.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
   dateInputToLocalTime,
@@ -116,8 +117,8 @@ const monthTitle = (date) =>
   date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
 export default function Calendar() {
-  const { user } = useAuth();
-  const isAdmin = user?.role === 'admin';
+  const { canManageProject, activeProjectId } = useAuth();
+  const isAdmin = canManageProject;
   const [today] = useState(() => new Date());
   const [month, setMonth] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [selectedDate, setSelectedDate] = useState(today);
@@ -132,6 +133,7 @@ export default function Calendar() {
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
+  const { confirm, dialog } = useConfirmation();
 
   const cells = useMemo(() => makeCells(month), [month]);
   const { gridStart, gridEnd } = useMemo(() => monthRange(month), [month]);
@@ -140,10 +142,11 @@ export default function Calendar() {
     try {
       const [eventResponse, taskResponse, milestoneResponse] = await Promise.all([
         api.get('/workspace/events', {
+          headers: { 'X-Project-Id': activeProjectId },
           params: { from: gridStart.toISOString(), to: gridEnd.toISOString() },
         }),
-        api.get('/workspace/tasks'),
-        api.get('/workspace/milestones'),
+        api.get('/workspace/tasks', { headers: { 'X-Project-Id': activeProjectId } }),
+        api.get('/workspace/milestones', { headers: { 'X-Project-Id': activeProjectId } }),
       ]);
       if (
         !Array.isArray(eventResponse.data.events) ||
@@ -164,7 +167,7 @@ export default function Calendar() {
     } finally {
       setLoading(false);
     }
-  }, [gridEnd, gridStart]);
+  }, [activeProjectId, gridEnd, gridStart]);
 
   useEffect(() => {
     loadCalendar();
@@ -263,7 +266,11 @@ export default function Calendar() {
   };
 
   const deleteEvent = async (item) => {
-    if (!window.confirm(`Cancel “${item.title}”?`)) return;
+    if (!(await confirm({
+      title: 'Cancel this event?',
+      message: `“${item.title}” will be removed from this project calendar.`,
+      confirmLabel: 'Cancel event',
+    }))) return;
     setBusyId(item._id);
     setActionError('');
     setNotice('');
@@ -478,6 +485,7 @@ export default function Calendar() {
       </section>
 
       </div>
+      {dialog}
     </WorkspaceLayout>
   );
 }

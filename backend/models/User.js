@@ -36,18 +36,35 @@ const userSchema = new mongoose.Schema(
       enum: ROLES,
       default: 'member',
     },
-    // Designation assigned by the lead and used to personalize the workspace
+    // Kept for legacy account data; active designations are stored per project.
     post: {
       type: String,
       enum: POSTS,
       default: 'Unassigned',
     },
-    // Profile photo URL (from Google when available)
+    // Google profile photo fallback when no LaunchPad upload exists.
     photo: {
       type: String,
       default: '',
     },
-    // Current project the member is working on (used in Phase 5)
+    profilePhotoFileId: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: null,
+      select: false,
+    },
+    profilePhotoToken: {
+      type: String,
+      default: '',
+      select: false,
+    },
+    attribution: {
+      source: { type: String, maxlength: 160, default: '' },
+      medium: { type: String, maxlength: 160, default: '' },
+      campaign: { type: String, maxlength: 160, default: '' },
+      term: { type: String, maxlength: 160, default: '' },
+      content: { type: String, maxlength: 160, default: '' },
+    },
+    // Legacy project label; active project selection is stored by the client.
     currentProject: {
       type: String,
       default: '',

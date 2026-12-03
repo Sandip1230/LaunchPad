@@ -1,5 +1,6 @@
 import express from 'express';
-import { protect, adminOnly } from '../middleware/auth.js';
+import { protect } from '../middleware/auth.js';
+import { projectLeadOnly, requireActiveProject } from '../middleware/projectAccess.js';
 import {
   createAnnouncement,
   deleteAnnouncement,
@@ -26,28 +27,29 @@ import { getProjectTeam } from '../controllers/teamController.js';
 const router = express.Router();
 
 router.use(protect);
+router.use(requireActiveProject);
 
 router.get('/team', getProjectTeam);
 router.get('/tasks', getTasks);
-router.post('/tasks', adminOnly, createTask);
+router.post('/tasks', projectLeadOnly, createTask);
 router.patch('/tasks/:id', updateTask);
-router.delete('/tasks/:id', adminOnly, deleteTask);
+router.delete('/tasks/:id', projectLeadOnly, deleteTask);
 
 router.get('/milestones', getMilestones);
-router.post('/milestones', adminOnly, createMilestone);
-router.patch('/milestones/:id', adminOnly, updateMilestone);
-router.delete('/milestones/:id', adminOnly, deleteMilestone);
+router.post('/milestones', projectLeadOnly, createMilestone);
+router.patch('/milestones/:id', projectLeadOnly, updateMilestone);
+router.delete('/milestones/:id', projectLeadOnly, deleteMilestone);
 
 router.get('/events', getCalendarEvents);
-router.post('/events', adminOnly, createCalendarEvent);
-router.patch('/events/:id', adminOnly, updateCalendarEvent);
-router.delete('/events/:id', adminOnly, deleteCalendarEvent);
+router.post('/events', projectLeadOnly, createCalendarEvent);
+router.patch('/events/:id', projectLeadOnly, updateCalendarEvent);
+router.delete('/events/:id', projectLeadOnly, deleteCalendarEvent);
 
 router.get('/activity', getActivity);
 router.get('/announcements', getAnnouncements);
-router.post('/announcements', adminOnly, createAnnouncement);
-router.patch('/announcements/:id', adminOnly, updateAnnouncement);
-router.delete('/announcements/:id', adminOnly, deleteAnnouncement);
+router.post('/announcements', projectLeadOnly, createAnnouncement);
+router.patch('/announcements/:id', projectLeadOnly, updateAnnouncement);
+router.delete('/announcements/:id', projectLeadOnly, deleteAnnouncement);
 
 router.get('/notifications', getNotifications);
 router.patch('/notifications/read-all', markAllNotificationsRead);

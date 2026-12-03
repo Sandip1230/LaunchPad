@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { LoaderCircle, UsersRound } from 'lucide-react';
 import api from '../api/axios.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { photoUrl } from '../utils/photoUrl.js';
 
 const tiers = [
   { label: 'Project lead', className: 'mx-auto max-w-sm', rank: 0 },
@@ -34,7 +36,7 @@ function MemberRow({ member }) {
     <li className="flex min-w-0 items-center gap-2 border-b border-steel-300/10 px-1 py-0.5 last:border-b-0">
       {hasPhoto ? (
         <img
-          src={member.photo}
+          src={photoUrl(member.photo)}
           alt=""
           referrerPolicy="no-referrer"
           onError={() => setPhotoFailed(true)}
@@ -51,7 +53,7 @@ function MemberRow({ member }) {
       <span className="min-w-0 flex-1">
         <span className="block truncate text-xs font-medium text-steel-100">{member.name}</span>
         <span className="block truncate text-[0.65rem] text-steel-400">
-          {member.post && member.post !== 'Unassigned' ? member.post : 'Unassigned'}
+          {[member.post && member.post !== 'Unassigned' ? member.post : 'Unassigned', ...(member.additionalDesignations || [])].join(' · ')}
         </span>
       </span>
     </li>
@@ -59,14 +61,17 @@ function MemberRow({ member }) {
 }
 
 export default function ProjectTeam({ currentProject = '' }) {
+  const { activeProjectId } = useAuth();
   const [members, setMembers] = useState([]);
   const [project, setProject] = useState(currentProject);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadTeam = async () => {
+  const loadTeam = useCallback(async () => {
     try {
-      const { data } = await api.get('/workspace/team');
+      const { data } = await api.get('/workspace/team', {
+        headers: { 'X-Project-Id': activeProjectId },
+      });
       if (!Array.isArray(data.members) || typeof data.project !== 'string') {
         throw new Error('The server returned an invalid project team.');
       }
@@ -82,11 +87,11 @@ export default function ProjectTeam({ currentProject = '' }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeProjectId]);
 
   useEffect(() => {
     loadTeam();
-  }, []);
+  }, [loadTeam]);
 
   const orderedMembers = [...members].sort((a, b) => {
     const rankDifference = getRank(a.post) - getRank(b.post);

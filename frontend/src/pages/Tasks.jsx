@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import api from '../api/axios.js';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
+import useConfirmation from '../components/useConfirmation.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatDate, localDateInputToIso, toDateInputValue } from '../utils/workspaceDates.js';
 
@@ -32,8 +33,8 @@ const errorMessage = (error) =>
   error.response?.data?.message || error.message || 'The request could not be completed.';
 
 export default function Tasks() {
-  const { user } = useAuth();
-  const isAdmin = user?.role === 'admin';
+  const { canManageProject, activeProjectId } = useAuth();
+  const isAdmin = canManageProject;
   const [tasks, setTasks] = useState([]);
   const [members, setMembers] = useState([]);
   const [draft, setDraft] = useState(emptyDraft);
@@ -46,12 +47,15 @@ export default function Tasks() {
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
+  const { confirm, dialog } = useConfirmation();
 
   const loadTasks = useCallback(async () => {
     try {
       const [taskResponse, userResponse] = await Promise.all([
-        api.get('/workspace/tasks'),
-        isAdmin ? api.get('/users') : Promise.resolve(null),
+        api.get('/workspace/tasks', { headers: { 'X-Project-Id': activeProjectId } }),
+        isAdmin
+          ? api.get('/users', { headers: { 'X-Project-Id': activeProjectId } })
+          : Promise.resolve(null),
       ]);
       if (!Array.isArray(taskResponse.data.tasks)) {
         throw new Error('The server returned an invalid task list.');
@@ -66,7 +70,7 @@ export default function Tasks() {
     } finally {
       setLoading(false);
     }
-  }, [isAdmin]);
+  }, [isAdmin, activeProjectId]);
 
   useEffect(() => {
     loadTasks();
@@ -160,7 +164,11 @@ export default function Tasks() {
   };
 
   const removeTask = async (task) => {
-    if (!window.confirm(`Delete “${task.title}”? This cannot be undone.`)) return;
+    if (!(await confirm({
+      title: 'Delete this task?',
+      message: `“${task.title}” will be permanently removed from this project.`,
+      confirmLabel: 'Delete task',
+    }))) return;
     setBusyId(task._id);
     setActionError('');
     setNotice('');
@@ -313,6 +321,7 @@ export default function Tasks() {
           })}
         </div>
       )}
+      {dialog}
     </WorkspaceLayout>
   );
 }

@@ -183,6 +183,7 @@ export default function Auth() {
                 name="name"
                 type="text"
                 placeholder="Full name"
+                aria-label="Full name"
                 value={form.name}
                 onChange={onChange}
                 autoComplete="name"
@@ -195,6 +196,7 @@ export default function Auth() {
               name="email"
               type="email"
               placeholder="Email address"
+              aria-label="Email address"
               value={form.email}
               onChange={onChange}
               autoComplete="email"
@@ -206,6 +208,7 @@ export default function Auth() {
               name="password"
               type={showPw ? 'text' : 'password'}
               placeholder="Password"
+              aria-label="Password"
               value={form.password}
               onChange={onChange}
               autoComplete={isRegister ? 'new-password' : 'current-password'}

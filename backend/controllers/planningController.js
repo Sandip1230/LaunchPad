@@ -39,7 +39,9 @@ const validateEventRange = ({ startsAt, endsAt }) => {
 
 export const getMilestones = async (req, res, next) => {
   try {
-    const milestones = await Milestone.find().populate('createdBy', 'name').sort({ dueDate: 1 });
+    const milestones = await Milestone.find({ projectId: req.project._id })
+      .populate('createdBy', 'name')
+      .sort({ dueDate: 1 });
     res.json({ success: true, milestones });
   } catch (error) {
     next(error);
@@ -49,7 +51,11 @@ export const getMilestones = async (req, res, next) => {
 export const createMilestone = async (req, res, next) => {
   try {
     const input = normalizeMilestone(req.body);
-    const milestone = await Milestone.create({ ...input, createdBy: req.user._id });
+    const milestone = await Milestone.create({
+      ...input,
+      projectId: req.project._id,
+      createdBy: req.user._id,
+    });
     await recordActivity(req, {
       action: 'added a milestone',
       entityType: 'milestone',
@@ -70,7 +76,10 @@ export const createMilestone = async (req, res, next) => {
 
 export const updateMilestone = async (req, res, next) => {
   try {
-    const milestone = await Milestone.findById(req.params.id);
+    const milestone = await Milestone.findOne({
+      _id: req.params.id,
+      projectId: req.project._id,
+    });
     if (!milestone) {
       res.status(404);
       throw new Error('Milestone not found');
@@ -93,7 +102,10 @@ export const updateMilestone = async (req, res, next) => {
 
 export const deleteMilestone = async (req, res, next) => {
   try {
-    const milestone = await Milestone.findById(req.params.id);
+    const milestone = await Milestone.findOne({
+      _id: req.params.id,
+      projectId: req.project._id,
+    });
     if (!milestone) {
       res.status(404);
       throw new Error('Milestone not found');
@@ -113,7 +125,7 @@ export const deleteMilestone = async (req, res, next) => {
 
 export const getCalendarEvents = async (req, res, next) => {
   try {
-    const filter = {};
+    const filter = { projectId: req.project._id };
     if (req.query.from || req.query.to) {
       if (req.query.to) {
         filter.startsAt = { $lte: parseDate(req.query.to, 'To date') };
@@ -136,7 +148,11 @@ export const createCalendarEvent = async (req, res, next) => {
   try {
     const input = normalizeEvent(req.body);
     validateEventRange(input);
-    const event = await CalendarEvent.create({ ...input, createdBy: req.user._id });
+    const event = await CalendarEvent.create({
+      ...input,
+      projectId: req.project._id,
+      createdBy: req.user._id,
+    });
     await recordActivity(req, {
       action: 'scheduled a calendar event',
       entityType: 'event',
@@ -157,7 +173,10 @@ export const createCalendarEvent = async (req, res, next) => {
 
 export const updateCalendarEvent = async (req, res, next) => {
   try {
-    const event = await CalendarEvent.findById(req.params.id);
+    const event = await CalendarEvent.findOne({
+      _id: req.params.id,
+      projectId: req.project._id,
+    });
     if (!event) {
       res.status(404);
       throw new Error('Calendar event not found');
@@ -184,7 +203,10 @@ export const updateCalendarEvent = async (req, res, next) => {
 
 export const deleteCalendarEvent = async (req, res, next) => {
   try {
-    const event = await CalendarEvent.findById(req.params.id);
+    const event = await CalendarEvent.findOne({
+      _id: req.params.id,
+      projectId: req.project._id,
+    });
     if (!event) {
       res.status(404);
       throw new Error('Calendar event not found');

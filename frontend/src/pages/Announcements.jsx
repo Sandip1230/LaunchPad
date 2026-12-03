@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { LoaderCircle, Megaphone, Pencil, Pin, Send, Trash2, X } from 'lucide-react';
 import api from '../api/axios.js';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
+import useConfirmation from '../components/useConfirmation.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatDateTime } from '../utils/workspaceDates.js';
 
@@ -9,8 +10,8 @@ const blank = { title: '', message: '', pinned: false };
 const errorMessage = (error) => error.response?.data?.message || error.message || 'Could not complete the request.';
 
 export default function Announcements() {
-  const { user } = useAuth();
-  const isAdmin = user?.role === 'admin';
+  const { canManageProject, activeProjectId } = useAuth();
+  const isAdmin = canManageProject;
   const [items, setItems] = useState([]);
   const [draft, setDraft] = useState(blank);
   const [editingId, setEditingId] = useState(null);
@@ -18,10 +19,13 @@ export default function Announcements() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const { confirm, dialog } = useConfirmation();
 
   const load = useCallback(async () => {
     try {
-      const response = await api.get('/workspace/announcements');
+      const response = await api.get('/workspace/announcements', {
+        headers: { 'X-Project-Id': activeProjectId },
+      });
       if (!Array.isArray(response.data.announcements)) throw new Error('The server returned invalid announcements.');
       setItems(response.data.announcements);
       setError('');
@@ -30,7 +34,7 @@ export default function Announcements() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeProjectId]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -61,7 +65,11 @@ export default function Announcements() {
   };
 
   const remove = async (item) => {
-    if (!window.confirm(`Delete announcement “${item.title}”?`)) return;
+    if (!(await confirm({
+      title: 'Delete this announcement?',
+      message: `“${item.title}” will be removed from the project feed.`,
+      confirmLabel: 'Delete announcement',
+    }))) return;
     setError(''); setNotice('');
     try {
       await api.delete(`/workspace/announcements/${item._id}`);
@@ -119,6 +127,7 @@ export default function Announcements() {
           <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-steel-200">{item.message}</p>
         </article>)}
       </div>}
+      {dialog}
     </WorkspaceLayout>
   );
 }

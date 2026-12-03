@@ -3,6 +3,7 @@ import { Bell, CalendarDays, CheckCheck, CheckSquare, Flag, LoaderCircle, Megaph
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios.js';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { formatDateTime } from '../utils/workspaceDates.js';
 
 const icons = { task: CheckSquare, milestone: Flag, event: CalendarDays, announcement: Megaphone };
@@ -12,6 +13,7 @@ const publishUnreadCount = (count) =>
 
 export default function Notifications() {
   const navigate = useNavigate();
+  const { activeProjectId } = useAuth();
   const [items, setItems] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -20,7 +22,9 @@ export default function Notifications() {
 
   const load = useCallback(async () => {
     try {
-      const response = await api.get('/workspace/notifications');
+      const response = await api.get('/workspace/notifications', {
+        headers: { 'X-Project-Id': activeProjectId },
+      });
       if (!Array.isArray(response.data.notifications)) throw new Error('The server returned invalid notifications.');
       setItems(response.data.notifications);
       setUnreadCount(response.data.unreadCount);
@@ -31,7 +35,7 @@ export default function Notifications() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeProjectId]);
 
   useEffect(() => { load(); }, [load]);
 

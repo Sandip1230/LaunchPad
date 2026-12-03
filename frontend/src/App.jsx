@@ -1,11 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import Landing from './pages/Landing.jsx';
-import Auth from './pages/Auth.jsx';
-import WorkspacePlaceholder from './pages/WorkspacePlaceholder.jsx';
-import NotFound from './pages/NotFound.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import CookieConsent from './components/CookieConsent.jsx';
+import BackToTop from './components/BackToTop.jsx';
 
+const Landing = lazy(() => import('./pages/Landing.jsx'));
+const Auth = lazy(() => import('./pages/Auth.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+const Privacy = lazy(() => import('./pages/Privacy.jsx'));
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
 const Tasks = lazy(() => import('./pages/Tasks.jsx'));
@@ -14,6 +16,9 @@ const Calendar = lazy(() => import('./pages/Calendar.jsx'));
 const Activity = lazy(() => import('./pages/Activity.jsx'));
 const Announcements = lazy(() => import('./pages/Announcements.jsx'));
 const Notifications = lazy(() => import('./pages/Notifications.jsx'));
+const Projects = lazy(() => import('./pages/Projects.jsx'));
+const Learning = lazy(() => import('./pages/Learning.jsx'));
+const CourseCertificate = lazy(() => import('./pages/CourseCertificate.jsx'));
 
 export default function App() {
   return (
@@ -27,6 +32,15 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/auth" element={<Auth />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route
+          path="/learning/certificates/:courseId"
+          element={
+            <ProtectedRoute>
+              <CourseCertificate />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/dashboard"
@@ -40,17 +54,25 @@ export default function App() {
         <Route
           path="/admin"
           element={
-            <ProtectedRoute adminOnly>
+            <ProtectedRoute projectLeadOnly>
               <AdminDashboard />
             </ProtectedRoute>
           }
         />
 
         <Route
+          path="/projects"
+          element={
+            <ProtectedRoute adminOnly>
+              <Projects />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/learning"
           element={
             <ProtectedRoute>
-              <WorkspacePlaceholder section="learning" />
+              <Learning />
             </ProtectedRoute>
           }
         />
@@ -111,6 +133,8 @@ export default function App() {
 
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <CookieConsent />
+      <BackToTop />
     </Suspense>
   );
 }

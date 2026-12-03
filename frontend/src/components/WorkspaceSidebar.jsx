@@ -8,6 +8,9 @@ import {
   LayoutDashboard,
   Menu,
   Megaphone,
+  Mail,
+  FolderKanban,
+  GraduationCap,
   UserRound,
   UsersRound,
 } from 'lucide-react';
@@ -42,11 +45,10 @@ function SidebarItem({ to, label, icon: Icon, active, onClick }) {
 }
 
 export default function WorkspaceSidebar() {
-  const { user } = useAuth();
+  const { user, isWorkspaceOwner, canManageProject, activeProject } = useAuth();
   const { pathname, hash } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isAdmin = user?.role === 'admin';
-  const home = isAdmin ? '/admin' : '/dashboard';
+  const home = canManageProject ? '/admin' : '/dashboard';
   const closeMenu = () => setMobileOpen(false);
 
   return (
@@ -80,7 +82,7 @@ export default function WorkspaceSidebar() {
             <div className="min-w-0">
               <p className="font-display text-base font-semibold text-steel-100">Workspace</p>
               <p className="mt-0.5 truncate text-xs text-steel-400">
-                {isAdmin ? 'Team administration' : 'Member tools'}
+                {canManageProject ? 'Project administration' : 'Member tools'}
               </p>
             </div>
           </div>
@@ -141,19 +143,35 @@ export default function WorkspaceSidebar() {
                   active={pathname === '/announcements'}
                   onClick={closeMenu}
                 />
+                <SidebarItem
+                  to="/learning"
+                  label="Learning"
+                  icon={GraduationCap}
+                  active={pathname === '/learning'}
+                  onClick={closeMenu}
+                />
               </div>
             </div>
 
             <div>
               <p className="px-3 pb-2 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-steel-500">
-                {isAdmin ? 'Administration' : 'Account'}
+                {isWorkspaceOwner ? 'Administration' : 'Account'}
               </p>
+              {isWorkspaceOwner && (
+                <SidebarItem
+                  to="/projects"
+                  label="Projects"
+                  icon={FolderKanban}
+                  active={pathname === '/projects'}
+                  onClick={closeMenu}
+                />
+              )}
               <SidebarItem
-                to={isAdmin ? '/admin#roster' : '/dashboard#profile'}
-                label={isAdmin ? 'Team members' : 'My profile'}
-                icon={isAdmin ? UsersRound : UserRound}
+                to={canManageProject ? '/admin#roster' : '/dashboard#profile'}
+                label={canManageProject ? 'Team members' : 'My profile'}
+                icon={canManageProject ? UsersRound : UserRound}
                 active={
-                  isAdmin
+                  canManageProject
                     ? pathname === '/admin' && hash === '#roster'
                     : pathname === '/dashboard' && hash === '#profile'
                 }
@@ -161,6 +179,16 @@ export default function WorkspaceSidebar() {
               />
             </div>
           </nav>
+
+          {activeProject?.lead?.email && (
+            <a
+              href={`mailto:${activeProject.lead.email}?subject=${encodeURIComponent(`LaunchPad: ${activeProject.name}`)}`}
+              className="mt-4 flex min-h-11 items-center gap-3 rounded-xl border border-accent-300/20 bg-accent-400/[0.06] px-3 text-sm font-medium text-accent-100 hover:bg-accent-400/[0.12]"
+            >
+              <Mail size={17} aria-hidden="true" />
+              Contact project lead
+            </a>
+          )}
 
           <div className="mt-5 flex min-w-0 items-center gap-3 border-t border-steel-300/15 px-2 pt-4">
             <span
@@ -176,7 +204,9 @@ export default function WorkspaceSidebar() {
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-steel-100">{user?.name}</p>
-              <p className="mt-0.5 text-xs capitalize text-steel-400">{user?.role}</p>
+              <p className="mt-0.5 text-xs text-steel-400">
+                {canManageProject ? 'Project lead' : 'Member'}
+              </p>
             </div>
           </div>
         </div>

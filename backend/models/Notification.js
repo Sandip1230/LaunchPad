@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const notificationSchema = new mongoose.Schema(
   {
+    projectId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Project',
+      required: true,
+      index: true,
+    },
     recipient: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -43,6 +49,6 @@ const notificationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-notificationSchema.index({ recipient: 1, readAt: 1, createdAt: -1 });
+notificationSchema.index({ projectId: 1, recipient: 1, readAt: 1, createdAt: -1 });
 
 export default mongoose.model('Notification', notificationSchema);

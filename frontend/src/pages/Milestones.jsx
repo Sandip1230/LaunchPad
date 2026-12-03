@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Check, Flag, LoaderCircle, Pencil, Plus, Trash2, X } from 'lucide-react';
 import api from '../api/axios.js';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
+import useConfirmation from '../components/useConfirmation.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatDate, localDateInputToIso, toDateInputValue } from '../utils/workspaceDates.js';
 
@@ -14,8 +15,8 @@ const blank = { title: '', description: '', project: '', dueDate: '', status: 'p
 const errorMessage = (error) => error.response?.data?.message || error.message || 'Could not complete the request.';
 
 export default function Milestones() {
-  const { user } = useAuth();
-  const isAdmin = user?.role === 'admin';
+  const { canManageProject, activeProjectId } = useAuth();
+  const isAdmin = canManageProject;
   const [milestones, setMilestones] = useState([]);
   const [draft, setDraft] = useState(blank);
   const [editingId, setEditingId] = useState(null);
@@ -23,10 +24,13 @@ export default function Milestones() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const { confirm, dialog } = useConfirmation();
 
   const load = useCallback(async () => {
     try {
-      const response = await api.get('/workspace/milestones');
+      const response = await api.get('/workspace/milestones', {
+        headers: { 'X-Project-Id': activeProjectId },
+      });
       if (!Array.isArray(response.data.milestones)) throw new Error('The server returned an invalid milestone list.');
       setMilestones(response.data.milestones);
       setError('');
@@ -35,7 +39,7 @@ export default function Milestones() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeProjectId]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -84,7 +88,11 @@ export default function Milestones() {
   };
 
   const remove = async (milestone) => {
-    if (!window.confirm(`Remove milestone “${milestone.title}”?`)) return;
+    if (!(await confirm({
+      title: 'Remove this milestone?',
+      message: `“${milestone.title}” will be removed from this project roadmap.`,
+      confirmLabel: 'Remove milestone',
+    }))) return;
     setError(''); setNotice('');
     try {
       await api.delete(`/workspace/milestones/${milestone._id}`);
@@ -182,6 +190,7 @@ export default function Milestones() {
           })}
         </ol>
       )}
+      {dialog}
     </WorkspaceLayout>
   );
 }

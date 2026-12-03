@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const announcementSchema = new mongoose.Schema(
   {
+    projectId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Project',
+      required: true,
+      index: true,
+    },
     title: {
       type: String,
       required: [true, 'Announcement title is required'],
@@ -27,6 +33,6 @@ const announcementSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-announcementSchema.index({ pinned: -1, createdAt: -1 });
+announcementSchema.index({ projectId: 1, pinned: -1, createdAt: -1 });
 
 export default mongoose.model('Announcement', announcementSchema);

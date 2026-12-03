@@ -3,9 +3,10 @@ import { Link, useLocation } from 'react-router-dom';
 import { Bell, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import api from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, logout, projects, activeProjectId, selectProject } = useAuth();
   const { pathname } = useLocation();
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationCountError, setNotificationCountError] = useState(false);
@@ -15,6 +16,7 @@ export default function Navbar() {
   const onWorkspacePage = [
     '/dashboard',
     '/admin',
+    '/projects',
     '/learning',
     '/activity',
     '/tasks',
@@ -23,7 +25,7 @@ export default function Navbar() {
     '/announcements',
     '/notifications',
   ].includes(pathname);
-  const home = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/auth';
+  const home = user ? (user.role === 'admin' || user.isProjectLead ? '/admin' : '/dashboard') : '/auth';
 
   useEffect(() => {
     if (!user) return undefined;
@@ -47,7 +49,7 @@ export default function Navbar() {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, activeProjectId]);
 
   useEffect(() => {
     const handleNotificationUpdate = (event) => {
@@ -92,6 +94,21 @@ export default function Navbar() {
         )}
 
         <div className="flex items-center gap-3">
+          {user && projects.length > 0 && onWorkspacePage && (
+            <label>
+              <span className="sr-only">Active project</span>
+              <select
+                value={activeProjectId}
+                onChange={(event) => selectProject(event.target.value)}
+                className="input-metal h-10 w-24 min-w-0 px-2 py-1 text-xs sm:w-48"
+              >
+                {projects.map((project) => (
+                  <option key={project._id} value={project._id}>{project.name}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <ThemeToggle />
           {onLanding && (
             <button
               type="button"

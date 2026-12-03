@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const activityEntrySchema = new mongoose.Schema(
   {
+    projectId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Project',
+      required: true,
+      index: true,
+    },
     actor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -38,6 +44,6 @@ const activityEntrySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-activityEntrySchema.index({ createdAt: -1 });
+activityEntrySchema.index({ projectId: 1, createdAt: -1 });
 
 export default mongoose.model('ActivityEntry', activityEntrySchema);

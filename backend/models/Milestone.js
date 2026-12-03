@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const milestoneSchema = new mongoose.Schema(
   {
+    projectId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Project',
+      required: true,
+      index: true,
+    },
     title: {
       type: String,
       required: [true, 'Milestone title is required'],
@@ -38,6 +44,6 @@ const milestoneSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-milestoneSchema.index({ dueDate: 1, status: 1 });
+milestoneSchema.index({ projectId: 1, dueDate: 1, status: 1 });
 
 export default mongoose.model('Milestone', milestoneSchema);
