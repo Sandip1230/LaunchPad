@@ -36,14 +36,14 @@ function AdditionalDesignationEditor({ member, posts, saving, onSave }) {
     selected.some((post) => !member.additionalDesignations?.includes(post));
 
   return (
-    <details className="rounded-lg border border-steel-300/15 p-3">
-      <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-steel-200">
+    <details className="min-w-0 rounded-lg border border-steel-300/15 p-3">
+      <summary className="block min-h-10 cursor-pointer break-words py-2 text-sm font-medium text-steel-200">
         Additional roles ({selected.length})
       </summary>
-      <fieldset className="mt-2 grid max-h-48 gap-1 overflow-y-auto sm:grid-cols-2">
+      <fieldset className="mt-2 grid min-w-0 max-h-48 grid-cols-1 gap-1 overflow-y-auto overscroll-contain">
         <legend className="sr-only">Additional designations for {member.name}</legend>
         {choices.map((post) => (
-          <label key={post} className="flex min-h-10 items-center gap-2 rounded-md px-2 text-xs text-steel-300 hover:bg-steel-300/[0.06]">
+          <label key={post} className="flex min-h-10 min-w-0 items-center gap-2 rounded-md px-2 py-1 text-xs leading-4 text-steel-300 hover:bg-steel-300/[0.06]">
             <input
               type="checkbox"
               checked={selected.includes(post)}
@@ -53,9 +53,9 @@ function AdditionalDesignationEditor({ member, posts, saving, onSave }) {
                   ? [...current, post]
                   : current.filter((item) => item !== post)
               )}
-              className="size-4 accent-amber-400"
+              className="size-4 shrink-0 accent-amber-400"
             />
-            {post}
+            <span className="min-w-0 flex-1 break-words">{post}</span>
           </label>
         ))}
       </fieldset>

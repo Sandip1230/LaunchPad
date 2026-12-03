@@ -67,7 +67,7 @@ test('member registration shows the unassigned-project state', async ({ page }) 
 });
 
 test('workspace owner assigns a member primary and additional project roles', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1366, height: 900 });
   const member = {
     _id: 'member-e2e',
     name: 'Taylor Teammate',
@@ -180,8 +180,16 @@ test('workspace owner assigns a member primary and additional project roles', as
   await primaryRole.selectOption('UI/UX Designer');
   await expect(page.getByText("Taylor Teammate's designation was updated.")).toBeVisible();
 
-  await page.getByText('Additional roles (0)').first().click();
-  await page.getByLabel('QA Engineer').first().check();
-  await page.getByRole('button', { name: 'Save additional roles' }).click();
+  const additionalRoleEditor = page.locator('details:visible').first();
+  await additionalRoleEditor.locator('summary').click();
+  const additionalRoles = additionalRoleEditor.getByRole('group', {
+    name: 'Additional designations for Taylor Teammate',
+  });
+  await expect(additionalRoles).toBeVisible();
+  await expect.poll(() =>
+    additionalRoles.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)
+  ).toBe(true);
+  await additionalRoles.getByLabel('QA Engineer').check();
+  await additionalRoleEditor.getByRole('button', { name: 'Save additional roles' }).click();
   await expect(page.getByText("Taylor Teammate's additional designations were updated.")).toBeVisible();
 });
