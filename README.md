@@ -4,7 +4,7 @@ All-in-one collaboration hub for hackathon teams, with role-based access, shared
 
 ## Features
 
-- **Authentication and authorization**: email/password and Google sign-in, JWT-based sessions
+- **Authentication and authorization**: Google-only sign-in in the app, JWT-based sessions
 - **Workspace and project roles**: the workspace owner creates projects and assigns leads; each lead can rename their project and manage its members
 - **Project roster**: registered accounts appear for assignment; each project member can have one primary and multiple additional designations
 - **Task board**: admins assign work and due dates; members update the status of their own tasks
@@ -47,23 +47,23 @@ cd launchpad
 ```bash
 cd backend
 npm install
-cp .env.example .env      # set MONGO_URI, JWT_SECRET, ADMIN_EMAIL; leave GOOGLE_CLIENT_ID blank for now
+cp .env.example .env      # set MONGO_URI, JWT_SECRET, ADMIN_EMAIL, GOOGLE_CLIENT_ID
 npm run dev               # http://localhost:5000
 npm test                  # runs auth and workflow tests
 ```
 
-The first Google sign-in from the configured `ADMIN_EMAIL` creates the lead administrator. Other Google accounts create member accounts. To also enable password-based admin login, set `ADMIN_NAME` and `ADMIN_PASSWORD` and run `npm run seed:admin`.
+The app's sign-in screen requires Google OAuth. The first Google sign-in from the configured `ADMIN_EMAIL` creates the lead administrator; other Google accounts create member accounts. Password-based auth endpoints and the admin seed script remain available for legacy integrations but are not exposed in the app.
 
 ### 3. Frontend
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env      # set VITE_API_URL; leave VITE_GOOGLE_CLIENT_ID blank for now
+cp .env.example .env      # set VITE_API_URL and VITE_GOOGLE_CLIENT_ID
 npm run dev               # http://localhost:5173
 ```
 
-Create a Google OAuth 2.0 Web application client in Google Cloud Console when ready. Add your local and production app origins to **Authorized JavaScript origins**. Use that same client ID for backend `GOOGLE_CLIENT_ID` and frontend `VITE_GOOGLE_CLIENT_ID`; keep the owner’s Google email in backend `ADMIN_EMAIL`. Restart both services after changing environment values.
+Create a Google OAuth 2.0 Web application client in Google Cloud Console. Add your local and production app origins to **Authorized JavaScript origins**. Use that same client ID for backend `GOOGLE_CLIENT_ID` and frontend `VITE_GOOGLE_CLIENT_ID`; keep the owner’s Google email in backend `ADMIN_EMAIL`. Restart both services after changing environment values.
 
 ## Deploying with Vercel and Render
 
@@ -74,15 +74,15 @@ The frontend is a Vite single-page app for Vercel. The Express API is configured
 1. Create a MongoDB Atlas database and copy its connection URI. Allow connections from Render using the outbound IP ranges shown for your Render service; avoid opening database access to all IPs.
 2. In Render, create a **Blueprint** from this repository and use `render.yaml`. The service root is `backend`; the build command is `npm ci`, the start command is `npm start`, and the health check is `/api/health`.
 3. Enter the Atlas URI for `MONGO_URI` and the lead’s Google account for `ADMIN_EMAIL`. Render generates `JWT_SECRET` for you. After the service deploys, copy its public URL, such as `https://launchpad-api.onrender.com`.
-4. Leave `GOOGLE_CLIENT_ID` unset until the Google OAuth client is created. `CLIENT_URL` can also be added after Vercel provides the production site URL.
+4. `GOOGLE_CLIENT_ID` can remain unset until the Google OAuth client is created. Sign-in will stay unavailable until OAuth is configured. Add `CLIENT_URL` after Vercel provides the production site URL.
 
 ### Vercel: deploy the frontend
 
 1. Import the same repository into Vercel and set **Root Directory** to `frontend`. Use the Vite framework preset, build command `npm run build`, and output directory `dist`. `frontend/vercel.json` provides the SPA route fallback.
-2. Add the environment variable `VITE_API_URL` with the Render API URL plus `/api`, for example `https://launchpad-api.onrender.com/api`. Do not add `VITE_GOOGLE_CLIENT_ID` until the OAuth client is ready.
+2. Add `VITE_API_URL` with the Render API URL plus `/api`, for example `https://launchpad-api.onrender.com/api`. Add `VITE_GOOGLE_CLIENT_ID` after creating the OAuth client; sign-in stays disabled until it is configured.
 3. Deploy, copy the production Vercel origin (for example, `https://launchpad-team.vercel.app`), then set that exact origin as `CLIENT_URL` in the Render service and redeploy/restart the API.
 
-Email/password member registration can be used before Google OAuth is configured. To create the lead account before then, set `ADMIN_NAME` and a strong, unique `ADMIN_PASSWORD` in Render and run `npm run seed:admin` from the service shell. Once Google OAuth is ready, use the same Web client ID in Render’s `GOOGLE_CLIENT_ID` and Vercel’s `VITE_GOOGLE_CLIENT_ID`; add the Vercel production origin to Google’s **Authorized JavaScript origins**. No redirect URI is required for the popup flow.
+The app sign-in screen uses Google authentication only. Set `ADMIN_EMAIL` to the workspace owner's Google account, then use the same Web client ID in Render’s `GOOGLE_CLIENT_ID` and Vercel’s `VITE_GOOGLE_CLIENT_ID`; add the Vercel production origin to Google’s **Authorized JavaScript origins**. The first sign-in with that configured Google account creates the owner account automatically. No redirect URI is required for the popup flow.
 
 The deployment files configure the services, but production readiness still depends on deploying the latest commit and verifying Google sign-in, project membership, role assignment, tasks, course progress, photo uploads, and Atlas connectivity against the live environment.
 
@@ -99,7 +99,7 @@ The deployment files configure the services, but production readiness still depe
 | `CLIENT_URL`                                      | Allowed frontend origin for CORS |
 | `GOOGLE_CLIENT_ID` | Google OAuth 2.0 Web client ID |
 | `ADMIN_EMAIL` | Google account that becomes the lead administrator |
-| `ADMIN_NAME`, `ADMIN_PASSWORD` | Optional password-based admin seed |
+| `ADMIN_NAME`, `ADMIN_PASSWORD` | Optional legacy password-based admin seed; not used by the app sign-in screen |
 
 ### Frontend (`frontend/.env`)
 
@@ -112,9 +112,9 @@ The deployment files configure the services, but production readiness still depe
 
 | Method | Endpoint                  | Access  | Description                           |
 | ------ | ------------------------- | ------- | ------------------------------------- |
-| POST   | `/api/auth/register`    | Public  | Register a member                     |
-| POST   | `/api/auth/login`       | Public  | Member login                          |
-| POST   | `/api/auth/admin/login` | Public  | Admin login                           |
+| POST   | `/api/auth/register`    | Public  | Legacy password registration API (not exposed in the app) |
+| POST   | `/api/auth/login`       | Public  | Legacy password login API (not exposed in the app) |
+| POST   | `/api/auth/admin/login` | Public  | Legacy admin password API (not exposed in the app) |
 | POST   | `/api/auth/google` | Public | Verify Google sign-in and create or authenticate an account |
 | GET    | `/api/auth/me`          | Private | Current user                          |
 | GET/POST | `/api/projects` | Private / workspace owner | List projects or create a project with an initial lead |

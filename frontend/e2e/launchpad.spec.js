@@ -28,63 +28,17 @@ test('consent, first-touch attribution, FAQs, theme, and mobile layout work toge
   expect(documentWidth).toBeLessThanOrEqual(viewportWidth);
 });
 
-test('member registration shows the unassigned-project state', async ({ page }) => {
-  await page.route('**/api/auth/register', async (route) => {
-    await route.fulfill({
-      status: 201,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        token: 'e2e-session-token',
-        user: {
-          _id: 'member-e2e',
-          name: 'Taylor Teammate',
-          email: 'taylor@example.test',
-          role: 'member',
-          post: 'Unassigned',
-        },
-      }),
-    });
-  });
-  await page.route('**/api/projects', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ success: true, projects: [] }),
-    });
-  });
-
+test('sign-in only offers Google authentication', async ({ page }) => {
   await page.goto('/auth');
   await page.getByRole('button', { name: 'Essential only' }).click();
-  await page.getByRole('button', { name: 'Create an account' }).click();
-  await page.getByLabel('Full name').fill('Taylor Teammate');
-  await page.getByLabel('Email address').fill('taylor@example.test');
-  await page.getByRole('textbox', { name: 'Password' }).fill('launchpad-e2e-password');
-  await page.getByRole('button', { name: 'Create account' }).click();
-
-  await expect(page.getByRole('heading', { name: 'No project assigned yet' })).toBeVisible();
-  await expect(page.getByText(/Ask the workspace owner or project lead/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in with Google' })).toBeVisible();
+  await expect(page.locator('input[type="email"], input[type="password"]')).toHaveCount(0);
+  await expect(page.getByText(/New accounts are created when you continue/)).toBeVisible();
 });
 
 test('a project lead can rename their project without workspace-owner controls', async ({ page }) => {
   let projectName = 'Project Lead Project';
 
-  await page.route('**/api/auth/login', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        token: 'e2e-lead-token',
-        user: {
-          _id: 'lead-e2e',
-          name: 'Project Lead',
-          email: 'lead@example.test',
-          role: 'member',
-        },
-      }),
-    });
-  });
   await page.route('**/api/auth/me', async (route) => {
     await route.fulfill({
       status: 200,
@@ -130,14 +84,9 @@ test('a project lead can rename their project without workspace-owner controls',
     });
   });
 
-  await page.goto('/auth');
-  await page.getByRole('button', { name: 'Essential only' }).click();
-  await page.getByLabel('Email address').fill('lead@example.test');
-  await page.getByRole('textbox', { name: 'Password' }).fill('launchpad-e2e-password');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-
+  await page.addInitScript(() => localStorage.setItem('launchpad_token', 'e2e-lead-token'));
   await page.goto('/projects');
+  await page.getByRole('button', { name: 'Essential only' }).click();
   await expect(page.getByRole('heading', { name: 'Project settings' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Create project' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Change lead' })).toHaveCount(0);
@@ -165,17 +114,6 @@ test('workspace owner assigns a member primary and additional project roles', as
     photo: '',
   };
 
-  await page.route('**/api/auth/admin/login', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        token: 'e2e-admin-token',
-        user: { _id: 'owner-e2e', name: 'Workspace Owner', email: 'owner@example.test', role: 'admin' },
-      }),
-    });
-  });
   await page.route('**/api/projects', async (route) => {
     await route.fulfill({
       status: 200,
@@ -327,12 +265,9 @@ test('workspace owner assigns a member primary and additional project roles', as
     });
   });
 
-  await page.goto('/auth');
+  await page.addInitScript(() => localStorage.setItem('launchpad_token', 'e2e-admin-token'));
+  await page.goto('/admin');
   await page.getByRole('button', { name: 'Essential only' }).click();
-  await page.getByRole('button', { name: 'Admin' }).click();
-  await page.getByLabel('Email address').fill('owner@example.test');
-  await page.getByRole('textbox', { name: 'Password' }).fill('launchpad-e2e-password');
-  await page.getByRole('button', { name: 'Sign in as Admin' }).click();
 
   const primaryRole = page.getByRole('combobox', { name: 'Designation for Taylor Teammate' });
   await expect(primaryRole).toBeVisible();

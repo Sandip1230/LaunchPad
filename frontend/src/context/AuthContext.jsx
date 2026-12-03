@@ -113,22 +113,6 @@ export function AuthProvider({ children }) {
     setUser((currentUser) => currentUser ? { ...currentUser, ...changes } : currentUser);
   };
 
-  const login = async (email, password, asAdmin = false) => {
-    const endpoint = asAdmin ? '/auth/admin/login' : '/auth/login';
-    const { data } = await api.post(endpoint, { email, password });
-    return persist(data);
-  };
-
-  const register = async (name, email, password) => {
-    const { data } = await api.post('/auth/register', {
-      name,
-      email,
-      password,
-      attribution: getUtmAttribution(),
-    });
-    return persist(data);
-  };
-
   const googleLogin = async (credential) => {
     const { data } = await api.post('/auth/google', {
       credential,
@@ -152,8 +136,6 @@ export function AuthProvider({ children }) {
     selectProject,
     refreshProjects,
     updateUser,
-    login,
-    register,
     googleLogin,
     logout,
   };

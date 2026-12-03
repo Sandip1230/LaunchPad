@@ -47,7 +47,7 @@ const features = [
 
 const steps = [
   { title: 'The lead signs in', text: 'The configured team lead opens the admin workspace and reviews the roster.' },
-  { title: 'Teammates join', text: 'Members create an account with email and password or continue with Google.' },
+  { title: 'Teammates join', text: 'Members join with Google and get added to the workspace roster.' },
   { title: 'Work gets an owner', text: 'The lead assigns a designation and tasks; each teammate tracks their own progress.' },
 ];
 
@@ -204,7 +204,7 @@ export default function Landing() {
         <h2 className="font-display text-3xl font-semibold text-steel-100 sm:text-4xl">Common questions.</h2>
         <div className="mt-6 divide-y divide-steel-600/50 border-y border-steel-600/50">
           {[
-            ['How does my team get started?', 'Create an account with Google or email. The workspace owner or project lead can then add you to a project and assign your designations.'],
+            ['How does my team get started?', 'Sign in with your Google account. The workspace owner or project lead can then add you to a project and assign your designations.'],
             ['Can I work on more than one project?', 'Yes. The same account can be added to multiple project spaces. Choose the active project from the workspace menu.'],
             ['Who can see my project’s work?', 'Project tasks, milestones, events, announcements, and activity are visible only to members of that project and its leads.'],
           ].map(([question, answer]) => (
