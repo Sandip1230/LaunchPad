@@ -45,7 +45,7 @@ cd launchpad
 ```bash
 cd backend
 npm install
-cp .env.example .env      # set MONGO_URI, JWT_SECRET, GOOGLE_CLIENT_ID, ADMIN_EMAIL
+cp .env.example .env      # set MONGO_URI, JWT_SECRET, ADMIN_EMAIL; leave GOOGLE_CLIENT_ID blank for now
 npm run dev               # http://localhost:5000
 npm test                  # runs auth and workflow tests
 ```
@@ -57,11 +57,30 @@ The first Google sign-in from the configured `ADMIN_EMAIL` creates the lead admi
 ```bash
 cd frontend
 npm install
-cp .env.example .env      # set VITE_GOOGLE_CLIENT_ID to the same OAuth client ID
+cp .env.example .env      # set VITE_API_URL; leave VITE_GOOGLE_CLIENT_ID blank for now
 npm run dev               # http://localhost:5173
 ```
 
-Create a Google OAuth 2.0 Web application client in Google Cloud Console. Add your local and production app origins to **Authorized JavaScript origins**. Use that same client ID for backend `GOOGLE_CLIENT_ID` and frontend `VITE_GOOGLE_CLIENT_ID`; keep the owner’s Google email in backend `ADMIN_EMAIL`. Restart both servers after changing environment files.
+Create a Google OAuth 2.0 Web application client in Google Cloud Console when ready. Add your local and production app origins to **Authorized JavaScript origins**. Use that same client ID for backend `GOOGLE_CLIENT_ID` and frontend `VITE_GOOGLE_CLIENT_ID`; keep the owner’s Google email in backend `ADMIN_EMAIL`. Restart both services after changing environment values.
+
+## Deploying with Vercel and Render
+
+The frontend is a Vite single-page app for Vercel. The Express API is configured as a Render Blueprint in `render.yaml`. MongoDB must be hosted separately (for example, on MongoDB Atlas); do not use a local `localhost` database URL for deployment.
+
+### Render: deploy the API
+
+1. Create a MongoDB Atlas database and copy its connection URI. Allow connections from Render using the outbound IP ranges shown for your Render service; avoid opening database access to all IPs.
+2. In Render, create a **Blueprint** from this repository and use `render.yaml`. The service root is `backend`; the build command is `npm ci`, the start command is `npm start`, and the health check is `/api/health`.
+3. Enter the Atlas URI for `MONGO_URI` and the lead’s Google account for `ADMIN_EMAIL`. Render generates `JWT_SECRET` for you. After the service deploys, copy its public URL, such as `https://launchpad-api.onrender.com`.
+4. Leave `GOOGLE_CLIENT_ID` unset until the Google OAuth client is created. `CLIENT_URL` can also be added after Vercel provides the production site URL.
+
+### Vercel: deploy the frontend
+
+1. Import the same repository into Vercel and set **Root Directory** to `frontend`. Use the Vite framework preset, build command `npm run build`, and output directory `dist`. `frontend/vercel.json` provides the SPA route fallback.
+2. Add the environment variable `VITE_API_URL` with the Render API URL plus `/api`, for example `https://launchpad-api.onrender.com/api`. Do not add `VITE_GOOGLE_CLIENT_ID` until the OAuth client is ready.
+3. Deploy, copy the production Vercel origin (for example, `https://launchpad-team.vercel.app`), then set that exact origin as `CLIENT_URL` in the Render service and redeploy/restart the API.
+
+Email/password member registration can be used before Google OAuth is configured. To create the lead account before then, set `ADMIN_NAME` and a strong, unique `ADMIN_PASSWORD` in Render and run `npm run seed:admin` from the service shell. Once Google OAuth is ready, use the same Web client ID in Render’s `GOOGLE_CLIENT_ID` and Vercel’s `VITE_GOOGLE_CLIENT_ID`; add the Vercel production origin to Google’s **Authorized JavaScript origins**. No redirect URI is required for the popup flow.
 
 ## Environment Variables
 
