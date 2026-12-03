@@ -327,7 +327,87 @@ export default function AdminDashboard() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+                <div className="divide-y divide-steel-300/10 xl:hidden">
+                  {visibleMembers.map((member) => (
+                    <article key={member._id} className="space-y-3 px-4 py-4 sm:px-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span
+                            aria-hidden="true"
+                            className="grid size-10 shrink-0 place-items-center rounded-xl border border-steel-300/20 bg-graphite-800 text-xs font-semibold text-steel-100"
+                          >
+                            {getInitials(member.name)}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium text-steel-100">
+                              {member.name}
+                            </span>
+                            <span className="block truncate text-sm text-steel-400">
+                              {member.email}
+                            </span>
+                          </span>
+                        </div>
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                            member.isActive
+                              ? 'border-emerald-300/25 bg-emerald-400/[0.08] text-emerald-200'
+                              : 'border-rose-300/25 bg-rose-400/[0.08] text-rose-200'
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`size-1.5 rounded-full ${
+                              member.isActive ? 'bg-emerald-300' : 'bg-rose-300'
+                            }`}
+                          />
+                          {member.isActive ? 'Active' : 'Paused'}
+                        </span>
+                      </div>
+
+                      <label className="block">
+                        <span className="mb-1.5 block text-xs font-medium text-steel-400">
+                          Designation
+                        </span>
+                        <select
+                          value={member.post || 'Unassigned'}
+                          onChange={(event) => handlePostChange(member, event.target.value)}
+                          disabled={busyId !== null}
+                          className="input-metal py-2 text-sm disabled:cursor-wait"
+                          aria-label={`Designation for ${member.name}`}
+                        >
+                          {posts.map((post) => (
+                            <option key={post} value={post}>{post}</option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleStatusToggle(member)}
+                          disabled={busyId !== null}
+                          className="btn btn-ghost w-full px-2 py-2 text-xs disabled:cursor-wait"
+                          aria-label={`${member.isActive ? 'Pause' : 'Activate'} ${member.name}'s account`}
+                        >
+                          {member.isActive ? 'Pause access' : 'Activate'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(member)}
+                          disabled={busyId !== null}
+                          className="btn btn-ghost w-full border-rose-300/20 px-2 py-2 text-xs text-rose-200 hover:border-rose-300/50 hover:text-rose-100 disabled:cursor-wait"
+                          aria-label={`Remove ${member.name}`}
+                        >
+                          <Trash2 size={14} aria-hidden="true" />
+                          Remove
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <div className="hidden overflow-x-auto xl:block">
                 <table className="w-full min-w-[760px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-steel-300/15 text-xs uppercase tracking-[0.12em] text-steel-400">
@@ -421,7 +501,8 @@ export default function AdminDashboard() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+                </div>
+              </>
             )
           ) : (
             <div className="px-5 py-14 text-center sm:px-8">

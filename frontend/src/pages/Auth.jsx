@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
@@ -14,7 +14,7 @@ function Field({ icon: Icon, right, ...props }) {
         size={17}
         className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-steel-400"
       />
-      <input className="input-metal pl-10 pr-11" {...props} />
+      <input className="input-metal pl-10 pr-12" {...props} />
       {right}
     </div>
   );
@@ -30,6 +30,28 @@ export default function Auth() {
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const googleButtonContainer = useRef(null);
+  const [googleButtonWidth, setGoogleButtonWidth] = useState(350);
+
+  useEffect(() => {
+    const container = googleButtonContainer.current;
+    if (!container) return undefined;
+
+    const updateWidth = () => {
+      const nextWidth = Math.min(350, Math.floor(container.getBoundingClientRect().width));
+      setGoogleButtonWidth((currentWidth) => (currentWidth === nextWidth ? currentWidth : nextWidth));
+    };
+
+    updateWidth();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateWidth);
+      return () => window.removeEventListener('resize', updateWidth);
+    }
+
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   const isAdminTab = tab === 'admin';
   const isRegister = !isAdminTab && mode === 'register';
@@ -122,7 +144,7 @@ export default function Auth() {
           </span>
         </Link>
 
-        <div className="metal-card p-8">
+        <div className="metal-card p-5 sm:p-8">
           {/* Member / Admin tabs */}
           <div className="grid grid-cols-2 rounded-xl border border-steel-300/15 bg-graphite-950/60 p-1">
             {[
@@ -133,7 +155,7 @@ export default function Auth() {
                 key={id}
                 type="button"
                 onClick={() => switchTab(id)}
-                className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition ${
+                className={`touch-target flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition ${
                   tab === id
                     ? 'accent-bg text-white shadow'
                     : 'text-steel-300 hover:text-accent-300'
@@ -192,7 +214,7 @@ export default function Auth() {
                 <button
                   type="button"
                   onClick={() => setShowPw((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-steel-400 transition hover:text-accent-300"
+                  className="touch-target absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center text-steel-400 transition hover:text-accent-300"
                   aria-label={showPw ? 'Hide password' : 'Show password'}
                 >
                   {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -221,7 +243,7 @@ export default function Auth() {
             <span className="h-px flex-1 bg-steel-600/50" />
           </div>
           {googleClientId ? (
-            <div className="flex min-h-10 justify-center">
+            <div ref={googleButtonContainer} className="mx-auto flex min-h-10 w-full max-w-[350px] min-w-0 justify-center">
               <GoogleLogin
                 onSuccess={onGoogleSuccess}
                 onError={onGoogleError}
@@ -229,7 +251,7 @@ export default function Auth() {
                 theme="filled_black"
                 shape="rectangular"
                 size="large"
-                width="350"
+                width={String(googleButtonWidth)}
               />
             </div>
           ) : (

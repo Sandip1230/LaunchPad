@@ -173,6 +173,19 @@
   }
 }
 
+@media (pointer: coarse) {
+  .btn,
+  .touch-target {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .input-metal {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

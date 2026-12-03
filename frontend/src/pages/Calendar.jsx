@@ -322,16 +322,16 @@ export default function Calendar() {
               <div className="flex items-center gap-1.5">
                 <button type="button" className="btn btn-ghost px-2.5 py-1.5 text-xs" onClick={goToToday}>Today</button>
                 <div className="flex overflow-hidden rounded-lg border border-steel-300/20">
-                  <button type="button" className="p-2 text-steel-200 transition hover:bg-steel-300/10 hover:text-accent-200" aria-label="Previous month" onClick={() => changeMonth(-1)}><ArrowLeft size={16} aria-hidden="true" /></button>
+                  <button type="button" className="touch-target grid place-items-center p-2 text-steel-200 transition hover:bg-steel-300/10 hover:text-accent-200" aria-label="Previous month" onClick={() => changeMonth(-1)}><ArrowLeft size={16} aria-hidden="true" /></button>
                   <span className="w-px bg-steel-300/15" />
-                  <button type="button" className="p-2 text-steel-200 transition hover:bg-steel-300/10 hover:text-accent-200" aria-label="Next month" onClick={() => changeMonth(1)}><ArrowRight size={16} aria-hidden="true" /></button>
+                  <button type="button" className="touch-target grid place-items-center p-2 text-steel-200 transition hover:bg-steel-300/10 hover:text-accent-200" aria-label="Next month" onClick={() => changeMonth(1)}><ArrowRight size={16} aria-hidden="true" /></button>
                 </div>
               </div>
             </div>
 
             <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label="Filter calendar items">
               {filters.map((filter) => (
-                <button key={filter.value} type="button" aria-pressed={activeFilter === filter.value} onClick={() => setActiveFilter(filter.value)} className={`shrink-0 rounded-full border px-2.5 py-1 text-[0.68rem] font-medium transition-colors ${activeFilter === filter.value ? 'border-accent-300/40 bg-accent-400/10 text-accent-100' : 'border-steel-300/15 text-steel-400 hover:text-steel-200'}`}>
+                <button key={filter.value} type="button" aria-pressed={activeFilter === filter.value} onClick={() => setActiveFilter(filter.value)} className={`touch-target shrink-0 rounded-full border px-2.5 py-1 text-[0.68rem] font-medium transition-colors ${activeFilter === filter.value ? 'border-accent-300/40 bg-accent-400/10 text-accent-100' : 'border-steel-300/15 text-steel-400 hover:text-steel-200'}`}>
                   {filter.label}
                 </button>
               ))}
@@ -430,8 +430,8 @@ export default function Calendar() {
                         <h3 className="mt-1 break-words text-sm font-semibold">{item.title}</h3>
                       </div>
                       {isAdmin && item.origin === 'event' && <div className="flex shrink-0">
-                        <button type="button" onClick={() => editEvent(item)} className="rounded-md p-1.5 opacity-80 hover:bg-white/10 hover:opacity-100" aria-label={`Edit ${item.title}`}><Pencil size={14} aria-hidden="true" /></button>
-                        <button type="button" onClick={() => deleteEvent(item)} disabled={busyId === item._id} className="rounded-md p-1.5 opacity-80 hover:bg-white/10 hover:opacity-100 disabled:opacity-40" aria-label={`Cancel ${item.title}`}><Trash2 size={14} aria-hidden="true" /></button>
+                        <button type="button" onClick={() => editEvent(item)} className="touch-target grid place-items-center rounded-md p-1.5 opacity-80 hover:bg-white/10 hover:opacity-100" aria-label={`Edit ${item.title}`}><Pencil size={14} aria-hidden="true" /></button>
+                        <button type="button" onClick={() => deleteEvent(item)} disabled={busyId === item._id} className="touch-target grid place-items-center rounded-md p-1.5 opacity-80 hover:bg-white/10 hover:opacity-100 disabled:opacity-40" aria-label={`Cancel ${item.title}`}><Trash2 size={14} aria-hidden="true" /></button>
                       </div>}
                     </div>
                     <p className="mt-1.5 flex items-center gap-1.5 text-xs opacity-80">
@@ -455,7 +455,7 @@ export default function Calendar() {
                 <div className="space-y-3">
                   <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">Event name</span><input required maxLength={120} className="input-metal py-2 text-sm" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="e.g. Team demo rehearsal" /></label>
                   <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">Category</span><select className="input-metal py-2 text-sm" value={draft.type} onChange={(event) => setDraft({ ...draft, type: event.target.value })}>{eventTypes.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid gap-3 sm:grid-cols-2 sm:gap-2">
                     <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">Starts</span><input required type="date" className="input-metal px-2 py-2 text-xs" value={draft.startsDate} onChange={(event) => setDraft({ ...draft, startsDate: event.target.value })} /></label>
                     <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">Start time</span><input type="time" disabled={draft.allDay} className="input-metal px-2 py-2 text-xs disabled:opacity-50" value={draft.startsTime} onChange={(event) => setDraft({ ...draft, startsTime: event.target.value })} /></label>
                     <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">Ends</span><input required type="date" className="input-metal px-2 py-2 text-xs" value={draft.endsDate} onChange={(event) => setDraft({ ...draft, endsDate: event.target.value })} /></label>

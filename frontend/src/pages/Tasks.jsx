@@ -246,7 +246,7 @@ export default function Tasks() {
       <section aria-label="Task filters" className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter tasks by status">
           {[['all', 'All'], ...statuses.map(({ value, label }) => [value, label])].map(([value, label]) => (
-            <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${filter === value ? 'border-accent-300/40 bg-accent-400/10 font-semibold text-accent-100' : 'border-steel-300/15 text-steel-300 hover:bg-steel-300/[0.06]'}`}>
+            <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={`touch-target rounded-full border px-3.5 py-2 text-sm transition-colors ${filter === value ? 'border-accent-300/40 bg-accent-400/10 font-semibold text-accent-100' : 'border-steel-300/15 text-steel-300 hover:bg-steel-300/[0.06]'}`}>
               {label}<span className="ml-2 tabular-nums text-steel-400">{counts[value]}</span>
             </button>
           ))}
@@ -289,8 +289,8 @@ export default function Tasks() {
                           {task.project && <p className="mt-1 text-xs font-medium uppercase tracking-wide text-accent-200">{task.project}</p>}
                         </div>
                         {isAdmin && <div className="flex shrink-0 gap-1">
-                          <button type="button" onClick={() => startEditing(task)} className="rounded-lg p-2 text-steel-400 hover:bg-steel-300/10 hover:text-accent-200" aria-label={`Edit ${task.title}`}><Pencil size={15} aria-hidden="true" /></button>
-                          <button type="button" onClick={() => removeTask(task)} disabled={busyId === task._id} className="rounded-lg p-2 text-steel-400 hover:bg-rose-400/10 hover:text-rose-200 disabled:opacity-50" aria-label={`Delete ${task.title}`}><Trash2 size={15} aria-hidden="true" /></button>
+                          <button type="button" onClick={() => startEditing(task)} className="touch-target grid place-items-center rounded-lg p-2 text-steel-400 hover:bg-steel-300/10 hover:text-accent-200" aria-label={`Edit ${task.title}`}><Pencil size={15} aria-hidden="true" /></button>
+                          <button type="button" onClick={() => removeTask(task)} disabled={busyId === task._id} className="touch-target grid place-items-center rounded-lg p-2 text-steel-400 hover:bg-rose-400/10 hover:text-rose-200 disabled:opacity-50" aria-label={`Delete ${task.title}`}><Trash2 size={15} aria-hidden="true" /></button>
                         </div>}
                       </div>
                       {task.description && <p className="mt-3 whitespace-pre-wrap text-sm leading-5 text-steel-300">{task.description}</p>}
