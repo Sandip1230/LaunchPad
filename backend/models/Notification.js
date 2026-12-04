@@ -26,6 +26,7 @@ const notificationSchema = new mongoose.Schema(
         'event',
         'announcement',
         'team_message',
+        'lead_message',
         'member_joined',
         'member_left',
       ],
