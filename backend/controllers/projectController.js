@@ -8,6 +8,7 @@ import Notification from '../models/Notification.js';
 import Task from '../models/Task.js';
 import { POSTS } from '../utils/posts.js';
 import { isConfiguredAdminEmail } from '../utils/googleIdentity.js';
+import { getEffectiveCertificateAccess } from '../utils/certificationAccess.js';
 import { hasLeadershipDesignation } from '../utils/leadership.js';
 import { notifyProjectLead } from '../utils/workspace.js';
 
@@ -112,6 +113,13 @@ export const getProjects = async (req, res, next) => {
             project.lead._id.equals(req.user._id) ||
             project.owner.equals(req.user._id) ||
             hasLeadershipDesignation(membership),
+          certificateDefaultAccess: project.certificateDefaultAccess || 'view',
+          certificateAccess: getEffectiveCertificateAccess({
+            isProjectLead:
+              project.lead._id.equals(req.user._id) || project.owner.equals(req.user._id),
+            project,
+            membership,
+          }),
         };
       }),
     });
