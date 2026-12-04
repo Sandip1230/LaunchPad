@@ -27,7 +27,7 @@ const activityEntrySchema = new mongoose.Schema(
     },
     entityType: {
       type: String,
-      enum: ['task', 'milestone', 'event', 'announcement'],
+      enum: ['task', 'milestone', 'event', 'announcement', 'certification'],
       required: true,
     },
     entityId: {
