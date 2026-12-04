@@ -22,6 +22,10 @@
   --color-accent-500: #a97924;
   --color-accent-600: #79551d;
   --color-accent-700: #4e3918;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 html[data-theme='light'] {
@@ -199,6 +203,62 @@ html[data-theme='light'] {
     border-color: var(--color-accent-300);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-300) 25%, transparent);
   }
+
+  /* ---------- Loading Pillars ---------- */
+  .loading-pillars {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+  }
+
+  .loading-pillar {
+    display: block;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--color-accent-200) 0%, var(--color-accent-400) 55%, var(--color-accent-600) 100%);
+    transform-origin: center center;
+    will-change: transform;
+    animation: launchpad-pillar 0.92s var(--ease-in-out) infinite;
+  }
+
+  .loading-pillar:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+
+  .loading-pillar:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+
+  .loading-pillar:nth-child(4) {
+    animation-delay: 0.36s;
+  }
+
+  .loading-pillar:nth-child(5) {
+    animation-delay: 0.48s;
+  }
+}
+
+@keyframes launchpad-pillar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  45% {
+    transform: scaleY(1);
+  }
+  70% {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes launchpad-pillar-reduced {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 @media (pointer: coarse) {
@@ -226,5 +286,12 @@ html[data-theme='light'] {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .loading-pillar {
+    transform: scaleY(0.75);
+    animation: launchpad-pillar-reduced 1.6s ease-in-out infinite !important;
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
   }
 }
