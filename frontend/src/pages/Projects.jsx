@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { FolderKanban, LoaderCircle, Plus, Save, UsersRound } from 'lucide-react';
+import { FolderKanban, Plus, Save, UsersRound } from 'lucide-react';
 import api from '../api/axios.js';
+import LoadingPillars from '../components/LoadingPillars.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import useConfirmation from '../components/useConfirmation.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -120,7 +121,7 @@ export default function Projects() {
           <textarea maxLength={1000} rows={3} className="input-metal resize-y" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
         </label>
         <button type="submit" className="btn btn-primary" disabled={busy}>
-          {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+          {busy ? <LoadingPillars size="sm" inline /> : <Plus size={16} aria-hidden="true" />}
           {busy ? 'Creating…' : 'Create project'}
         </button>
       </form>}
@@ -147,7 +148,7 @@ export default function Projects() {
                       onChange={(event) => setProjectNames((current) => ({ ...current, [project._id]: event.target.value }))}
                     />
                     <button type="submit" className="btn btn-ghost py-2 text-xs" disabled={renameBusy === project._id}>
-                      {renameBusy === project._id ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}
+                      {renameBusy === project._id ? <LoadingPillars size="sm" inline /> : <Save size={14} aria-hidden="true" />}
                       {renameBusy === project._id ? 'Saving…' : 'Save name'}
                     </button>
                   </form>
@@ -157,7 +158,7 @@ export default function Projects() {
                     <label className="sr-only" htmlFor={`lead-${project._id}`}>New lead email for {project.name}</label>
                     <input id={`lead-${project._id}`} required type="email" className="input-metal min-h-10 w-64 max-w-full py-2 text-sm" placeholder="New lead’s registered email" value={leadEmails[project._id] || ''} onChange={(event) => setLeadEmails((current) => ({ ...current, [project._id]: event.target.value }))} />
                     <button type="submit" className="btn btn-ghost py-2 text-xs" disabled={leadBusy === project._id}>
-                      {leadBusy === project._id ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : null}
+                      {leadBusy === project._id ? <LoadingPillars size="sm" inline /> : null}
                       Change lead
                     </button>
                   </form>
