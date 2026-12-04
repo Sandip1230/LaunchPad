@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  LoaderCircle,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -8,6 +7,7 @@ import {
   UsersRound,
 } from 'lucide-react';
 import api from '../api/axios.js';
+import LoadingPillars from '../components/LoadingPillars.jsx';
 import ProjectTeam from '../components/ProjectTeam.jsx';
 import DailyQuote from '../components/DailyQuote.jsx';
 import ProfilePhotoSettings from '../components/ProfilePhotoSettings.jsx';
@@ -383,18 +383,14 @@ export default function AdminDashboard() {
             </div>
             {busyId && (
               <span className="inline-flex items-center gap-2 text-sm text-steel-300" role="status">
-                <LoaderCircle size={16} className="animate-spin text-accent-300" aria-hidden="true" />
-                Saving change…
+                <LoadingPillars size="sm" label="Saving change…" inline />
               </span>
             )}
           </div>
 
           {rosterLoading ? (
-            <div className="grid min-h-56 place-items-center px-5 py-12 text-steel-300" role="status">
-              <span className="inline-flex items-center gap-3">
-                <LoaderCircle size={20} className="animate-spin text-accent-300" aria-hidden="true" />
-                Loading member roster…
-              </span>
+            <div className="grid min-h-56 place-items-center px-5 py-12">
+              <LoadingPillars size="md" label="Loading member roster…" />
             </div>
           ) : members.length === 0 && !loadError ? (
             <div className="px-5 py-14 text-center sm:px-8">
