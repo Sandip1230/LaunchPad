@@ -1,5 +1,5 @@
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { Loader } from 'lucide-react';
+import LoadingPillars from './LoadingPillars.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function ProtectedRoute({ children, adminOnly = false, projectLeadOnly = false }) {
@@ -8,8 +8,8 @@ export default function ProtectedRoute({ children, adminOnly = false, projectLea
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center text-accent-300">
-        <Loader className="animate-spin" size={32} />
+      <div className="grid min-h-screen place-items-center">
+        <LoadingPillars size="lg" label="Restoring session…" />
       </div>
     );
   }
@@ -20,9 +20,8 @@ export default function ProtectedRoute({ children, adminOnly = false, projectLea
 
   if (projectsLoading) {
     return (
-      <div className="grid min-h-screen place-items-center text-accent-300" role="status">
-        <Loader className="animate-spin" size={32} />
-        <span className="sr-only">Loading your projects…</span>
+      <div className="grid min-h-screen place-items-center">
+        <LoadingPillars size="lg" label="Loading your projects…" />
       </div>
     );
   }
