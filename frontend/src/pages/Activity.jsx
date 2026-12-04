@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity as ActivityIcon, CalendarDays, CheckSquare, Flag, LoaderCircle, Megaphone } from 'lucide-react';
+import { Activity as ActivityIcon, Award, CalendarDays, CheckSquare, Flag, Megaphone } from 'lucide-react';
 import api from '../api/axios.js';
+import LoadingPillars from '../components/LoadingPillars.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatDateTime } from '../utils/workspaceDates.js';
@@ -10,6 +11,7 @@ const icons = {
   milestone: Flag,
   event: CalendarDays,
   announcement: Megaphone,
+  certification: Award,
 };
 const errorMessage = (error) => error.response?.data?.message || error.message || 'Could not load team activity.';
 
@@ -43,7 +45,7 @@ export default function Activity() {
         <p className="mt-2 max-w-2xl text-sm leading-6 text-steel-300 sm:text-base">A shared trail of the decisions and progress moving LaunchPad forward.</p>
       </header>
       {error && <div className="mb-5 rounded-xl border border-rose-300/25 bg-rose-400/[0.08] p-4 text-sm text-rose-100" role="alert"><p>{error}</p><button className="mt-2 font-semibold underline underline-offset-4" onClick={() => { setLoading(true); load(); }}>Retry</button></div>}
-      {loading ? <div className="grid min-h-48 place-items-center text-steel-300" role="status"><LoaderCircle size={22} className="animate-spin text-accent-300" />Loading activity…</div> : error && items.length === 0 ? null : items.length === 0 ? (
+      {loading ? <div className="grid min-h-48 place-items-center"><LoadingPillars size="md" label="Loading activity…" /></div> : error && items.length === 0 ? null : items.length === 0 ? (
         <div className="metal-card px-6 py-14 text-center"><ActivityIcon size={28} className="mx-auto text-accent-300" aria-hidden="true" /><h2 className="mt-4 font-display text-xl font-semibold text-steel-100">The team story starts here</h2><p className="mt-2 text-sm text-steel-400">New tasks, milestones, events, and announcements will appear in this feed.</p></div>
       ) : (
         <section className="metal-card p-5 sm:p-7" aria-label="Recent team activity">
