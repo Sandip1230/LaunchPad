@@ -20,11 +20,11 @@ To build from source, see [`android/README.md`](android/README.md).
 - **Project milestones**: shared checkpoints with dates and progress tracking
 - **Project team hierarchy and profile photos**: project leads appear first, followed by leadership and senior roles before standard, junior, and unassigned members; uploaded profile photos persist across the team
 - **Team calendar**: events, task deadlines, and milestones in a month view
-- **Announcements and notifications**: active project members receive team messages and announcements; leads receive member join/leave notifications, and project leadership can message the selected team
-- **Activity feed**: a shared timeline of task, milestone, event, and announcement changes
+- **Announcements and notifications**: active project members receive team messages and announcements in an inbox-first view (leads click **Message team** to compose); members can also message an individual lead, multiple leads, or all project leads directly via **Contact project lead**
+- **Activity feed**: a shared timeline of task, milestone, event, announcement, and certification changes
 - **Daily role-based quotes**: each teammate and the lead see a role-specific quote that rotates at local midnight
-- **Learning center**: project leads publish courses and lessons; teammates track progress and print a completion certificate
-- **Privacy and interface polish**: consent-based UTM attribution, dark/light theme, expandable FAQs, confirmation dialogs, mobile navigation, loading feedback, and back-to-top control
+- **Certifications vault**: every member and lead can store Google Drive links for hackathon and event certificates in a shared project database; project leads control member access (`View`, `Comment`, `Edit`) and can edit or remove any certificate
+- **Privacy and interface polish**: consent-based UTM attribution, dark/light theme, expandable FAQs, confirmation dialogs, mobile navigation, animated loading pillars, directional page transitions, and back-to-top control
 
 ## Tech Stack
 
@@ -94,7 +94,7 @@ The frontend is a Vite single-page app for Vercel. The Express API is configured
 
 The app sign-in screen uses Google authentication only. Set `ADMIN_EMAIL` to the workspace owner's Google account, then use the same Web client ID in Render’s `GOOGLE_CLIENT_ID` and Vercel’s `VITE_GOOGLE_CLIENT_ID`; add the Vercel production origin to Google’s **Authorized JavaScript origins**. The first sign-in with that configured Google account creates the owner account automatically. No redirect URI is required for the popup flow.
 
-The deployment files configure the services, but production readiness still depends on deploying the latest commit and verifying Google sign-in, project membership, role assignment, tasks, course progress, photo uploads, and Atlas connectivity against the live environment.
+The deployment files configure the services, but production readiness still depends on deploying the latest commit and verifying Google sign-in, project membership, role assignment, tasks, certifications, photo uploads, and Atlas connectivity against the live environment.
 
 ## Environment Variables
 
@@ -138,10 +138,14 @@ The deployment files configure the services, but production readiness still depe
 | PATCH  | `/api/users/:id/status` | Project lead / owner | Pause or activate project access |
 | DELETE | `/api/users/:id`        | Project lead / owner | Remove a member from the active project |
 | POST | `/api/profile/photo` | Private | Upload a profile photo (JPEG, PNG, or WebP; maximum 2 MB) |
-| GET | `/api/learning/courses` | Project member | List project courses and personal progress |
-| POST | `/api/learning/courses` | Project lead / owner | Create a course |
-| POST | `/api/learning/courses/:courseId/lessons/:lessonId/complete` | Project member | Record lesson completion |
-| GET | `/api/learning/courses/:courseId/certificate` | Project member | Get a certificate after course completion |
+| GET | `/api/certifications` | Project member | List project certificate Drive links and caller access permissions |
+| POST | `/api/certifications` | Project member | Upload a Google Drive / certificate link to the project vault |
+| PATCH | `/api/certifications/:id` | Lead or `Edit` access | Update a certificate entry |
+| DELETE | `/api/certifications/:id` | Lead (any) or `Edit` (own) | Remove a certificate entry |
+| POST/DELETE | `/api/certifications/:id/comments` | Lead or `Comment`/`Edit` access | Comment on certificates or remove comments |
+| PATCH | `/api/certifications/access` | Project lead / owner | Configure default and per-member `view`/`comment`/`edit` access |
+| GET | `/api/workspace/leads` | Project member | List selectable project leads and co-leads |
+| POST | `/api/workspace/lead-messages` | Project member | Send an inbox message to an individual lead, multiple leads, or all leads |
 | GET    | `/api/workspace/team` | Private | Active team members for the current project |
 | GET    | `/api/workspace/tasks` | Private | Admins see all tasks; members see assigned tasks |
 | POST   | `/api/workspace/tasks` | Project lead / owner | Create and assign a task               |
@@ -164,7 +168,7 @@ The deployment files configure the services, but production readiness still depe
 - **Workspace owner:** the account matching `ADMIN_EMAIL` creates and separates projects, assigns or transfers project leads, and manages the workspace.
 - **Project lead:** an ordinary registered member account with lead access for a specific project. Leads manage their project roster and workflows but cannot access other projects unless separately assigned.
 - **Project leadership:** project leads and members designated as a co-lead, coordinator, manager, founder, owner, or mentor can send messages to the active members of the selected project. Leads receive inbox notices when project membership changes.
-- **Project member:** may join multiple projects, with one primary designation and additional designations per project. Members see only the selected project's tasks, milestones, calendar, announcements, activity, notifications, and learning content; they can update their own task status and course progress.
+- **Project member:** may join multiple projects, with one primary designation and additional designations per project. Members see only the selected project's tasks, milestones, calendar, announcements, activity, notifications, and certifications; they can update their own task status, upload certificate Drive links, and message project leads directly.
 
 Project-scoped requests carry the selected project ID in the `X-Project-Id` header. The first owner project is created lazily; existing unscoped workspace records are migrated to that project, while later registrations remain unassigned until a lead adds them.
 
@@ -184,9 +188,9 @@ launchpad/
 - [X] Phase 3: Dashboard and admin panel
 - [X] Phase 4: Project team hierarchy and profile photo upload
 - [X] Phase 5: Team workflows (tasks, milestones, calendar, announcements, activity, notifications)
-- [X] Phase 6: Project-scoped LMS (courses, lessons, progress, printable certificates)
-- [X] Phase 7: Product polish (privacy consent, UTM attribution, theme toggle, mobile navigation, confirmations, FAQs, and responsive states)
-- [ ] Production release verification: deploy the latest frontend/backend and smoke-test live OAuth, MongoDB Atlas, project roles, workflows, photos, and learning progress
+- [X] Phase 6: Project-scoped Certifications vault (Google Drive link repository, comments, lead-managed View/Comment/Edit access)
+- [X] Phase 7: Product polish (privacy consent, UTM attribution, theme toggle, mobile navigation, confirmations, FAQs, directional transitions, loading pillars, and responsive states)
+- [ ] Production release verification: deploy the latest frontend/backend and smoke-test live OAuth, MongoDB Atlas, project roles, workflows, photos, and certifications
 
 ## Verification
 
