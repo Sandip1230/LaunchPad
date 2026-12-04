@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { LoaderCircle, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import api from '../api/axios.js';
+import LoadingPillars from './LoadingPillars.jsx';
 import { photoUrl } from '../utils/photoUrl.js';
 
 const supportedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -88,7 +89,7 @@ export default function ProfilePhotoSettings({ user, onPhotoUpdated, children })
         {children}
         <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-steel-300/20 px-3 text-xs font-medium text-steel-200 transition hover:border-accent-300/40 hover:text-accent-100 focus-within:outline-none focus-within:ring-2 focus-within:ring-accent-300/70">
           {busy
-            ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
+            ? <LoadingPillars size="sm" inline />
             : <Upload size={15} aria-hidden="true" />}
           {busy ? 'Saving photo…' : 'Update photo'}
           <input
