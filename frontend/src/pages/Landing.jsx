@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Bell,
   CalendarDays,
@@ -64,13 +64,31 @@ const posts = [
   'QA Engineer',
 ];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0 },
+const shutterSlide = {
+  hidden: {
+    transform: 'translateX(-28px) scale(0.985)',
+    clipPath: 'inset(0% 100% 0% 0% round 12px)',
+  },
+  show: {
+    transform: 'translateX(0px) scale(1)',
+    clipPath: 'inset(0% 0% 0% 0% round 0px)',
+  },
+};
+
+const cardGlide = {
+  hidden: {
+    transform: 'translateX(28px) scale(0.97)',
+    clipPath: 'inset(0% 0% 0% 100% round 16px)',
+  },
+  show: {
+    transform: 'translateX(0px) scale(1)',
+    clipPath: 'inset(0% 0% 0% 0% round 16px)',
+  },
 };
 
 export default function Landing() {
   const { user, canManageProject } = useAuth();
+  const reduceMotion = useReducedMotion();
   const home = user ? (canManageProject ? '/admin' : '/dashboard') : '/auth';
 
   return (
@@ -79,10 +97,10 @@ export default function Landing() {
 
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-16 sm:px-6 sm:pt-20 lg:grid-cols-2 lg:gap-16">
         <motion.div
-          initial="hidden"
+          initial={reduceMotion ? false : 'hidden'}
           animate="show"
-          variants={fadeUp}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          variants={shutterSlide}
+          transition={{ duration: 0.42, ease: [0.23, 1, 0.32, 1] }}
         >
           <h1 className="max-w-3xl font-display text-4xl font-bold leading-tight text-steel-100 sm:text-5xl lg:text-6xl">
             LaunchPad.
@@ -109,7 +127,14 @@ export default function Landing() {
           </div>
         </motion.div>
 
-        <section aria-label="Sample workspace preview" className="metal-card p-5 sm:p-7">
+        <motion.section
+          aria-label="Sample workspace preview"
+          initial={reduceMotion ? false : 'hidden'}
+          animate="show"
+          variants={cardGlide}
+          transition={{ duration: 0.46, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
+          className="metal-card p-5 sm:p-7"
+        >
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-steel-600/50 pb-5">
             <div>
               <p className="text-sm font-medium text-steel-400">Sample workspace</p>
@@ -146,7 +171,7 @@ export default function Landing() {
               </div>
             </div>
           </div>
-        </section>
+        </motion.section>
       </section>
 
       <section id="features" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-6 sm:py-20">
