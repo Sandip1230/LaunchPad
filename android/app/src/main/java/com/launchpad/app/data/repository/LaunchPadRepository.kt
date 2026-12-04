@@ -2,13 +2,14 @@ package com.launchpad.app.data.repository
 
 import com.launchpad.app.data.model.ActivityEntry
 import com.launchpad.app.data.model.AnnouncementDraft
-import com.launchpad.app.data.model.CourseCertificate
-import com.launchpad.app.data.model.CourseDraft
+import com.launchpad.app.data.model.CertificationAccessInfo
+import com.launchpad.app.data.model.CertificationDraft
+import com.launchpad.app.data.model.CertificationMemberPermission
 import com.launchpad.app.data.model.EventDraft
 import com.launchpad.app.data.model.HealthResponse
-import com.launchpad.app.data.model.LearningCourse
-import com.launchpad.app.data.model.LessonCompleteResponse
 import com.launchpad.app.data.model.MilestoneDraft
+import com.launchpad.app.data.model.ProjectCertification
+import com.launchpad.app.data.model.ProjectLeadOption
 import com.launchpad.app.data.model.ProjectSummary
 import com.launchpad.app.data.model.RosterMember
 import com.launchpad.app.data.model.TaskDraft
@@ -28,6 +29,12 @@ data class AuthResult(
 data class NotificationsBundle(
     val notifications: List<WorkspaceNotification>,
     val unreadCount: Int,
+)
+
+data class CertificationsBundle(
+    val certifications: List<ProjectCertification>,
+    val access: CertificationAccessInfo,
+    val memberPermissions: List<CertificationMemberPermission>,
 )
 
 interface LaunchPadRepository {
@@ -84,9 +91,20 @@ interface LaunchPadRepository {
     suspend fun markNotificationRead(id: String)
     suspend fun markAllNotificationsRead()
     suspend fun sendTeamMessage(title: String, message: String): Int
+    suspend fun getProjectLeads(projectId: String): List<ProjectLeadOption>
+    suspend fun sendLeadMessage(
+        title: String,
+        message: String,
+        sendToAll: Boolean,
+        recipientIds: List<String>,
+    ): Int
 
-    suspend fun getCourses(projectId: String): List<LearningCourse>
-    suspend fun createCourse(draft: CourseDraft)
-    suspend fun completeLesson(courseId: String, lessonId: String): LessonCompleteResponse
-    suspend fun getCertificate(courseId: String): CourseCertificate
+    suspend fun getCertifications(projectId: String): CertificationsBundle
+    suspend fun createCertification(draft: CertificationDraft): ProjectCertification
+    suspend fun updateCertification(id: String, draft: CertificationDraft): ProjectCertification
+    suspend fun deleteCertification(id: String)
+    suspend fun addCertificationComment(id: String, text: String): ProjectCertification
+    suspend fun deleteCertificationComment(id: String, commentId: String): ProjectCertification
+    suspend fun updateCertificationDefaultAccess(defaultAccess: String): CertificationsBundle
+    suspend fun updateCertificationMemberAccess(userId: String, access: String): CertificationsBundle
 }
