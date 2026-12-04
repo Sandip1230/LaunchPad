@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LoaderCircle, UsersRound } from 'lucide-react';
+import { UsersRound } from 'lucide-react';
 import api from '../api/axios.js';
+import LoadingPillars from './LoadingPillars.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { photoUrl } from '../utils/photoUrl.js';
 import { getDesignationRank, sortTeamMembers } from '../utils/teamHierarchy.js';
@@ -121,10 +122,9 @@ export default function ProjectTeam({ currentProject = '' }) {
           </button>
         </div>
       ) : loading ? (
-        <p className="flex items-center gap-2 py-3 text-sm text-steel-300" role="status">
-          <LoaderCircle size={16} className="animate-spin text-accent-300" aria-hidden="true" />
-          Loading project team…
-        </p>
+        <div className="py-3 text-sm text-steel-300" role="status">
+          <LoadingPillars size="sm" label="Loading project team…" inline />
+        </div>
       ) : orderedMembers.length === 0 ? (
         <p className="py-3 text-sm text-steel-400">No active members are assigned to this project yet.</p>
       ) : (
