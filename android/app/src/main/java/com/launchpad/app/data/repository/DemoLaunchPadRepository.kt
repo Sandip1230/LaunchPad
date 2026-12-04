@@ -2,17 +2,18 @@ package com.launchpad.app.data.repository
 
 import com.launchpad.app.data.model.ActivityEntry
 import com.launchpad.app.data.model.AnnouncementDraft
-import com.launchpad.app.data.model.CourseCertificate
-import com.launchpad.app.data.model.CourseDraft
-import com.launchpad.app.data.model.CourseLesson
-import com.launchpad.app.data.model.CourseProgress
+import com.launchpad.app.data.model.CertificationAccessInfo
+import com.launchpad.app.data.model.CertificationComment
+import com.launchpad.app.data.model.CertificationDraft
+import com.launchpad.app.data.model.CertificationMemberPermission
+import com.launchpad.app.data.model.CertificationUploader
 import com.launchpad.app.data.model.EventDraft
 import com.launchpad.app.data.model.HealthResponse
 import com.launchpad.app.data.model.LeadSummary
-import com.launchpad.app.data.model.LearningCourse
-import com.launchpad.app.data.model.LessonCompleteResponse
 import com.launchpad.app.data.model.MilestoneDraft
 import com.launchpad.app.data.model.NamedRef
+import com.launchpad.app.data.model.ProjectCertification
+import com.launchpad.app.data.model.ProjectLeadOption
 import com.launchpad.app.data.model.ProjectSummary
 import com.launchpad.app.data.model.RosterMember
 import com.launchpad.app.data.model.TaskAssignee
@@ -307,64 +308,39 @@ class DemoLaunchPadRepository : LaunchPadRepository {
         ),
     )
 
-    private val courses = mutableListOf(
-        LearningCourse(
-            id = "course-1",
-            title = "Hackathon Sprint Playbook",
-            description = "How our team ships scoped milestones cleanly under a 48-hour clock.",
-            lessons = listOf(
-                CourseLesson(
-                    id = "les-1",
-                    title = "1. Role Clarity & Project Scoping",
-                    content = "Every project in LaunchPad isolates tasks, milestones, announcements, and learning tracks via X-Project-Id. Confirm your primary designation on the Dashboard so handoffs stay unambiguous.",
-                    order = 0,
-                ),
-                CourseLesson(
-                    id = "les-2",
-                    title = "2. Daily Checkpoints & Task Hygiene",
-                    content = "Keep tasks small enough to move from To Do to Done within half a day. Update your own task status directly from the Tasks tab so the shared Activity feed stays accurate without extra meetings.",
-                    order = 1,
-                ),
-                CourseLesson(
-                    id = "les-3",
-                    title = "3. Demo Rehearsal & Verification",
-                    content = "Freeze features 4 hours before judging. Verify auth, role separation, profile photos, and live data against the deployed server before recording backup screenshots.",
-                    order = 2,
-                ),
+    private var certificateDefaultAccess = "view"
+    private val memberCertificateOverrides = mutableMapOf<String, String>()
+
+    private val certifications = mutableListOf(
+        ProjectCertification(
+            id = "cert-1",
+            title = "Smart India Hackathon 2026 — Finalist",
+            eventName = "Smart India Hackathon",
+            driveUrl = "https://drive.google.com/file/d/1exampleSIH2026Certificate/view",
+            issuedAt = isoDate(-10),
+            notes = "Uploaded official participation & finalist PDF to team Google Drive.",
+            uploadedBy = CertificationUploader(demoOwner.id, demoOwner.name, demoOwner.email),
+            comments = listOf(
+                CertificationComment(
+                    id = "cmt-1",
+                    author = NamedRef("mem-2", "Aarav Sen"),
+                    authorName = "Aarav Sen",
+                    text = "Verified link — ready for team portfolio submission.",
+                    createdAt = isoDate(-9),
+                )
             ),
-            progress = CourseProgress(
-                completedCount = 2,
-                lessonCount = 3,
-                completedAt = null,
-                completedLessonIds = listOf("les-1", "les-2"),
-            ),
-            createdAt = isoDate(-4),
+            createdAt = isoDate(-10),
         ),
-        LearningCourse(
-            id = "course-2",
-            title = "LaunchPad API & Security Primer",
-            description = "JWT headers, project-scoped middleware, and GridFS profile photo limits.",
-            lessons = listOf(
-                CourseLesson(
-                    id = "les-21",
-                    title = "1. JWT Bearer & Project Headers",
-                    content = "Protected endpoints expect Authorization: Bearer <token> alongside X-Project-Id for workspace-scoped resources.",
-                    order = 0,
-                ),
-                CourseLesson(
-                    id = "les-22",
-                    title = "2. Safe Photo Uploads",
-                    content = "Profile photos validate raw JPEG, PNG, or WebP magic bytes up to 2 MB and serve through immutable GridFS tokens.",
-                    order = 1,
-                ),
-            ),
-            progress = CourseProgress(
-                completedCount = 2,
-                lessonCount = 2,
-                completedAt = isoDate(-1),
-                completedLessonIds = listOf("les-21", "les-22"),
-            ),
-            createdAt = isoDate(-6),
+        ProjectCertification(
+            id = "cert-2",
+            title = "HackFest Regional Winner",
+            eventName = "HackFest 2026",
+            driveUrl = "https://drive.google.com/file/d/1exampleHackFestWinner/view",
+            issuedAt = isoDate(-25),
+            notes = "Best Mobile Companion track award.",
+            uploadedBy = CertificationUploader("mem-3", "Meera Nair", "meera@launchpad.demo"),
+            comments = emptyList(),
+            createdAt = isoDate(-24),
         ),
     )
 
@@ -723,51 +699,152 @@ class DemoLaunchPadRepository : LaunchPadRepository {
         return roster.count { it.isActive && it.isProjectMember }
     }
 
-    override suspend fun getCourses(projectId: String): List<LearningCourse> = courses.toList()
+    override suspend fun getProjectLeads(projectId: String): List<ProjectLeadOption> {
+        val leadershipRegex = Regex("\\b(?:co-?lead|lead|coordinator|manager|founder|owner|mentor)\\b", RegexOption.IGNORE_CASE)
+        return roster
+            .filter { member ->
+                member.isActive && member.isProjectMember &&
+                    (leadershipRegex.containsMatchIn(member.post) ||
+                        member.additionalDesignations.any { leadershipRegex.containsMatchIn(it) })
+            }
+            .map { member ->
+                ProjectLeadOption(
+                    id = member.id,
+                    name = member.name,
+                    photo = member.photo,
+                    post = member.post,
+                    additionalDesignations = member.additionalDesignations,
+                    isPrimaryLead = false,
+                )
+            }
+    }
 
-    override suspend fun createCourse(draft: CourseDraft) {
-        val lessons = draft.lessons.mapIndexed { idx, l ->
-            CourseLesson(id = "les-${UUID.randomUUID()}", title = l.title.trim(), content = l.content.trim(), order = idx)
-        }
-        courses.add(
+    override suspend fun sendLeadMessage(
+        title: String,
+        message: String,
+        sendToAll: Boolean,
+        recipientIds: List<String>,
+    ): Int {
+        val leads = getProjectLeads(projects.first().id)
+        val targets = if (sendToAll) leads else leads.filter { recipientIds.contains(it.id) }
+        notifications.add(
             0,
-            LearningCourse(
-                id = "course-${UUID.randomUUID()}",
-                title = draft.title.trim(),
-                description = draft.description.trim(),
-                lessons = lessons,
-                progress = CourseProgress(0, lessons.size, null, emptyList()),
+            WorkspaceNotification(
+                id = "not-${UUID.randomUUID()}",
+                type = "lead_message",
+                title = title.trim(),
+                message = message.trim(),
+                link = "/notifications",
+                createdBy = NamedRef(demoOwner.id, demoOwner.name, demoOwner.role),
+                readAt = null,
                 createdAt = Instant.now().toString(),
             )
         )
+        return targets.size.coerceAtLeast(1)
     }
 
-    override suspend fun completeLesson(courseId: String, lessonId: String): LessonCompleteResponse {
-        val idx = courses.indexOfFirst { it.id == courseId }
-        if (idx < 0) return LessonCompleteResponse(false)
-        val course = courses[idx]
-        val nextIds = (course.progress.completedLessonIds + lessonId).distinct()
-        val allDone = course.lessons.all { nextIds.contains(it.id) }
-        val completedAt = if (allDone) course.progress.completedAt ?: Instant.now().toString() else null
-        courses[idx] = course.copy(
-            progress = course.progress.copy(
-                completedCount = nextIds.size,
-                lessonCount = course.lessons.size,
-                completedAt = completedAt,
-                completedLessonIds = nextIds,
-            )
+    private fun buildCertificationsBundle(): CertificationsBundle {
+        val access = CertificationAccessInfo(
+            level = "edit",
+            defaultAccess = certificateDefaultAccess,
+            isLead = true,
+            canUpload = true,
+            canComment = true,
+            canEdit = true,
+            canRemoveAny = true,
+            canManageAccess = true,
         )
-        return LessonCompleteResponse(true, nextIds, completedAt)
+        val perms = roster
+            .filter { it.isActive && it.isProjectMember }
+            .map { member ->
+                val override = memberCertificateOverrides[member.id].orEmpty()
+                CertificationMemberPermission(
+                    id = member.id,
+                    name = member.name,
+                    email = member.email,
+                    photo = member.photo,
+                    post = member.post,
+                    access = override,
+                    effectiveAccess = override.ifBlank { certificateDefaultAccess },
+                )
+            }
+        return CertificationsBundle(certifications.toList(), access, perms)
     }
 
-    override suspend fun getCertificate(courseId: String): CourseCertificate {
-        val course = courses.first { it.id == courseId }
-        return CourseCertificate(
-            id = "${course.id}-${demoOwner.id}",
-            learner = demoOwner.name,
-            course = course.title,
-            project = projects.first().name,
-            completedAt = course.progress.completedAt ?: Instant.now().toString(),
+    override suspend fun getCertifications(projectId: String): CertificationsBundle =
+        buildCertificationsBundle()
+
+    override suspend fun createCertification(draft: CertificationDraft): ProjectCertification {
+        val item = ProjectCertification(
+            id = "cert-${UUID.randomUUID()}",
+            title = draft.title.trim(),
+            eventName = draft.eventName.trim(),
+            driveUrl = draft.driveUrl.trim(),
+            issuedAt = draft.issuedAtIso,
+            notes = draft.notes.trim(),
+            uploadedBy = CertificationUploader(demoOwner.id, demoOwner.name, demoOwner.email),
+            comments = emptyList(),
+            createdAt = Instant.now().toString(),
         )
+        certifications.add(0, item)
+        pushActivity("uploaded a certificate", "certification", item.title)
+        return item
+    }
+
+    override suspend fun updateCertification(id: String, draft: CertificationDraft): ProjectCertification {
+        val idx = certifications.indexOfFirst { it.id == id }
+        val updated = certifications[idx].copy(
+            title = draft.title.trim(),
+            eventName = draft.eventName.trim(),
+            driveUrl = draft.driveUrl.trim(),
+            issuedAt = draft.issuedAtIso,
+            notes = draft.notes.trim(),
+        )
+        certifications[idx] = updated
+        pushActivity("updated a certificate", "certification", updated.title)
+        return updated
+    }
+
+    override suspend fun deleteCertification(id: String) {
+        val removed = certifications.firstOrNull { it.id == id }
+        certifications.removeAll { it.id == id }
+        if (removed != null) pushActivity("removed a certificate", "certification", removed.title)
+    }
+
+    override suspend fun addCertificationComment(id: String, text: String): ProjectCertification {
+        val idx = certifications.indexOfFirst { it.id == id }
+        val comment = CertificationComment(
+            id = "cmt-${UUID.randomUUID()}",
+            author = NamedRef(demoOwner.id, demoOwner.name, demoOwner.role),
+            authorName = demoOwner.name,
+            text = text.trim(),
+            createdAt = Instant.now().toString(),
+        )
+        val updated = certifications[idx].copy(comments = certifications[idx].comments + comment)
+        certifications[idx] = updated
+        return updated
+    }
+
+    override suspend fun deleteCertificationComment(id: String, commentId: String): ProjectCertification {
+        val idx = certifications.indexOfFirst { it.id == id }
+        val updated = certifications[idx].copy(
+            comments = certifications[idx].comments.filterNot { it.id == commentId }
+        )
+        certifications[idx] = updated
+        return updated
+    }
+
+    override suspend fun updateCertificationDefaultAccess(defaultAccess: String): CertificationsBundle {
+        certificateDefaultAccess = defaultAccess
+        return buildCertificationsBundle()
+    }
+
+    override suspend fun updateCertificationMemberAccess(userId: String, access: String): CertificationsBundle {
+        if (access.isBlank()) {
+            memberCertificateOverrides.remove(userId)
+        } else {
+            memberCertificateOverrides[userId] = access
+        }
+        return buildCertificationsBundle()
     }
 }
