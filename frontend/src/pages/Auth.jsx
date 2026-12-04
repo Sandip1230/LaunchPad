@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
-import { LoaderCircle } from 'lucide-react';
+import LoadingPillars from '../components/LoadingPillars.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
 
 export default function Auth() {
   const { user, loading, googleLogin } = useAuth();
+  const reduceMotion = useReducedMotion();
   const location = useLocation();
 
   const [error, setError] = useState('');
@@ -66,9 +67,19 @@ export default function Auth() {
   return (
     <div className="grid min-h-screen place-items-start px-5 pt-10 pb-72 sm:place-items-center sm:py-10">
       <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
+        initial={
+          reduceMotion
+            ? false
+            : {
+                transform: 'translateY(22px) scale(0.96)',
+                clipPath: 'inset(0% 0% 100% 0% round 16px)',
+              }
+        }
+        animate={{
+          transform: 'translateY(0px) scale(1)',
+          clipPath: 'inset(0% 0% 0% 0% round 16px)',
+        }}
+        transition={{ duration: 0.34, ease: [0.23, 1, 0.32, 1] }}
         className="w-full max-w-md"
       >
         <Link
@@ -128,7 +139,7 @@ export default function Auth() {
 
           {submitting && (
             <p className="mt-4 flex items-center justify-center gap-2 text-sm text-steel-300" role="status">
-              <LoaderCircle size={16} className="animate-spin text-accent-300" aria-hidden="true" />
+              <LoadingPillars size="sm" inline />
               Verifying your Google account…
             </p>
           )}
