@@ -1,5 +1,11 @@
 package com.launchpad.app.ui.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -39,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -331,6 +338,54 @@ fun EmptyWorkspaceState(
 }
 
 @Composable
+fun LoadingPillars(
+    modifier: Modifier = Modifier,
+    pillarCount: Int = 5,
+    pillarWidth: Dp = 4.dp,
+    pillarHeight: Dp = 26.dp,
+    spacing: Dp = 4.dp,
+) {
+    val transition = rememberInfiniteTransition(label = "loadingPillars")
+    val brush = Brush.verticalGradient(
+        colors = listOf(
+            LaunchPadPalette.DarkGold200,
+            LaunchPadPalette.DarkGold400,
+            LaunchPadPalette.DarkGold600,
+        ),
+    )
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(spacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(pillarCount) { index ->
+            val scaleY by transition.animateFloat(
+                initialValue = 0.28f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(
+                        durationMillis = 480,
+                        delayMillis = index * 95,
+                        easing = FastOutSlowInEasing,
+                    ),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "pillar_$index",
+            )
+            Box(
+                modifier = Modifier
+                    .width(pillarWidth)
+                    .height(pillarHeight)
+                    .graphicsLayer { this.scaleY = scaleY }
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(brush),
+            )
+        }
+    }
+}
+
+@Composable
 fun LoadingInlineState(label: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
@@ -339,11 +394,7 @@ fun LoadingInlineState(label: String, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(20.dp),
-            strokeWidth = 2.dp,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        LoadingPillars(pillarCount = 5, pillarWidth = 3.5.dp, pillarHeight = 22.dp, spacing = 3.5.dp)
         Spacer(Modifier.width(12.dp))
         Text(
             text = label,
