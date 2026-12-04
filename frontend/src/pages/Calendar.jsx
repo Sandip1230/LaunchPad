@@ -7,7 +7,6 @@ import {
   Check,
   Clock3,
   Flag,
-  LoaderCircle,
   MapPin,
   Pencil,
   Plus,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios.js';
+import LoadingPillars from '../components/LoadingPillars.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import useConfirmation from '../components/useConfirmation.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -419,7 +419,7 @@ export default function Calendar() {
             </div>
 
             <div className="mt-4 space-y-2">
-              {loading ? <p className="flex items-center gap-2 py-4 text-sm text-steel-400"><LoaderCircle size={16} className="animate-spin text-accent-300" />Loading the schedule</p> : loadError ? (
+              {loading ? <div className="py-4"><LoadingPillars size="sm" label="Loading the schedule" inline /></div> : loadError ? (
                 <p className="rounded-xl border border-rose-300/20 bg-rose-400/[0.06] px-4 py-4 text-sm leading-5 text-rose-100">The schedule could not be loaded. Use Retry above to try again.</p>
               ) : selectedItems.length === 0 ? (
                 <div className="flex items-center gap-2 rounded-lg border border-dashed border-steel-300/15 px-3 py-2.5">
@@ -472,7 +472,7 @@ export default function Calendar() {
                   <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">Location</span><input maxLength={160} className="input-metal py-2 text-sm" value={draft.location} onChange={(event) => setDraft({ ...draft, location: event.target.value })} placeholder="Room or meeting link" /></label>
                   <label className="block"><span className="mb-1 block text-xs font-medium text-steel-300">Details</span><textarea rows={2} maxLength={2000} className="input-metal resize-y py-2 text-sm" value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="What should attendees know?" /></label>
                   {actionError && <p className="text-xs leading-5 text-rose-200" role="alert">{actionError}</p>}
-                  <button type="submit" className="btn btn-primary w-full" disabled={saving}>{saving ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}{saving ? 'Saving…' : editingId ? 'Save event' : 'Add to calendar'}</button>
+                  <button type="submit" className="btn btn-primary w-full" disabled={saving}>{saving ? <LoadingPillars size="sm" inline /> : <Check size={15} aria-hidden="true" />}{saving ? 'Saving…' : editingId ? 'Save event' : 'Add to calendar'}</button>
                 </div>
               </form>
             )}
