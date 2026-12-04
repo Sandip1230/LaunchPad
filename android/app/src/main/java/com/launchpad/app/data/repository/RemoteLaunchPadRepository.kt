@@ -2,13 +2,12 @@ package com.launchpad.app.data.repository
 
 import com.launchpad.app.data.model.ActivityEntry
 import com.launchpad.app.data.model.AnnouncementDraft
-import com.launchpad.app.data.model.CourseCertificate
-import com.launchpad.app.data.model.CourseDraft
+import com.launchpad.app.data.model.CertificationDraft
 import com.launchpad.app.data.model.EventDraft
 import com.launchpad.app.data.model.HealthResponse
-import com.launchpad.app.data.model.LearningCourse
-import com.launchpad.app.data.model.LessonCompleteResponse
 import com.launchpad.app.data.model.MilestoneDraft
+import com.launchpad.app.data.model.ProjectCertification
+import com.launchpad.app.data.model.ProjectLeadOption
 import com.launchpad.app.data.model.ProjectSummary
 import com.launchpad.app.data.model.RosterMember
 import com.launchpad.app.data.model.TaskDraft
@@ -170,17 +169,50 @@ class RemoteLaunchPadRepository(
     override suspend fun sendTeamMessage(title: String, message: String): Int =
         api.sendTeamMessage(title, message).recipientCount
 
-    override suspend fun getCourses(projectId: String): List<LearningCourse> =
-        api.getCourses(projectId).courses
+    override suspend fun getProjectLeads(projectId: String): List<ProjectLeadOption> =
+        api.getProjectLeads(projectId).leads
 
-    override suspend fun createCourse(draft: CourseDraft) {
-        api.createCourse(draft)
+    override suspend fun sendLeadMessage(
+        title: String,
+        message: String,
+        sendToAll: Boolean,
+        recipientIds: List<String>,
+    ): Int = api.sendLeadMessage(title, message, sendToAll, recipientIds).recipientCount
+
+    override suspend fun getCertifications(projectId: String): CertificationsBundle {
+        val res = api.getCertifications(projectId)
+        return CertificationsBundle(res.certifications, res.access, res.memberPermissions)
     }
 
-    override suspend fun completeLesson(courseId: String, lessonId: String): LessonCompleteResponse =
-        api.completeLesson(courseId, lessonId)
+    override suspend fun createCertification(draft: CertificationDraft): ProjectCertification =
+        api.createCertification(draft).certification
+            ?: throw ApiException(0, "The server did not return the saved certificate.")
 
-    override suspend fun getCertificate(courseId: String): CourseCertificate =
-        api.getCertificate(courseId).certificate
-            ?: throw ApiException(0, "Certificate is not yet available for this course.")
+    override suspend fun updateCertification(id: String, draft: CertificationDraft): ProjectCertification =
+        api.updateCertification(id, draft).certification
+            ?: throw ApiException(0, "The server did not return the updated certificate.")
+
+    override suspend fun deleteCertification(id: String) {
+        api.deleteCertification(id)
+    }
+
+    override suspend fun addCertificationComment(id: String, text: String): ProjectCertification =
+        api.addCertificationComment(id, text).certification
+            ?: throw ApiException(0, "The server did not return the updated certificate.")
+
+    override suspend fun deleteCertificationComment(id: String, commentId: String): ProjectCertification =
+        api.deleteCertificationComment(id, commentId).certification
+            ?: throw ApiException(0, "The server did not return the updated certificate.")
+
+    override suspend fun updateCertificationDefaultAccess(defaultAccess: String): CertificationsBundle {
+        val res = api.updateCertificationDefaultAccess(defaultAccess)
+        val latest = api.getCertifications()
+        return CertificationsBundle(latest.certifications, res.access, res.memberPermissions)
+    }
+
+    override suspend fun updateCertificationMemberAccess(userId: String, access: String): CertificationsBundle {
+        val res = api.updateCertificationMemberAccess(userId, access)
+        val latest = api.getCertifications()
+        return CertificationsBundle(latest.certifications, res.access, res.memberPermissions)
+    }
 }
