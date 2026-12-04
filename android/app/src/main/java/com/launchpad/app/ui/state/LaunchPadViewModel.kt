@@ -8,11 +8,13 @@ import com.launchpad.app.data.local.SessionPreferences
 import com.launchpad.app.data.model.ActivityEntry
 import com.launchpad.app.data.model.AnnouncementDraft
 import com.launchpad.app.data.model.AppThemeMode
-import com.launchpad.app.data.model.CourseCertificate
-import com.launchpad.app.data.model.CourseDraft
+import com.launchpad.app.data.model.CertificationAccessInfo
+import com.launchpad.app.data.model.CertificationDraft
+import com.launchpad.app.data.model.CertificationMemberPermission
 import com.launchpad.app.data.model.EventDraft
-import com.launchpad.app.data.model.LearningCourse
 import com.launchpad.app.data.model.MilestoneDraft
+import com.launchpad.app.data.model.ProjectCertification
+import com.launchpad.app.data.model.ProjectLeadOption
 import com.launchpad.app.data.model.ProjectSummary
 import com.launchpad.app.data.model.RosterMember
 import com.launchpad.app.data.model.TaskDraft
@@ -71,8 +73,10 @@ data class LaunchPadUiState(
     val activity: List<ActivityEntry> = emptyList(),
     val notifications: List<WorkspaceNotification> = emptyList(),
     val unreadNotificationsCount: Int = 0,
-    val courses: List<LearningCourse> = emptyList(),
-    val activeCertificate: CourseCertificate? = null,
+    val projectLeads: List<ProjectLeadOption> = emptyList(),
+    val certifications: List<ProjectCertification> = emptyList(),
+    val certificationAccess: CertificationAccessInfo = CertificationAccessInfo(),
+    val certificationMemberPermissions: List<CertificationMemberPermission> = emptyList(),
 
     val rosterUsers: List<RosterMember> = emptyList(),
     val assignablePosts: List<String> = Designations.ALL_POSTS,
@@ -429,7 +433,10 @@ class LaunchPadViewModel(
                                 activity = emptyList(),
                                 notifications = emptyList(),
                                 unreadNotificationsCount = 0,
-                                courses = emptyList(),
+                                projectLeads = emptyList(),
+                                certifications = emptyList(),
+                                certificationAccess = CertificationAccessInfo(),
+                                certificationMemberPermissions = emptyList(),
                                 rosterUsers = emptyList(),
                                 workspaceLoading = false,
                                 isRefreshing = false,
@@ -454,7 +461,7 @@ class LaunchPadViewModel(
         viewModelScope.launch {
             currentProjectId = projectId
             preferences.saveActiveProjectId(projectId)
-            _uiState.update { it.copy(activeProjectId = projectId, activeCertificate = null) }
+            _uiState.update { it.copy(activeProjectId = projectId) }
             loadWorkspaceData(projectId)
         }
     }
@@ -492,7 +499,8 @@ class LaunchPadViewModel(
                 val announcementsDeferred = async { runCatching { repo.getAnnouncements(projectId) } }
                 val activityDeferred = async { runCatching { repo.getActivity(projectId) } }
                 val notificationsDeferred = async { runCatching { repo.getNotifications(projectId) } }
-                val coursesDeferred = async { runCatching { repo.getCourses(projectId) } }
+                val leadsDeferred = async { runCatching { repo.getProjectLeads(projectId) } }
+                val certificationsDeferred = async { runCatching { repo.getCertifications(projectId) } }
                 val rosterDeferred = async {
                     if (canManage) runCatching { repo.getRosterUsers(projectId) } else Result.success(emptyList())
                 }
@@ -507,16 +515,18 @@ class LaunchPadViewModel(
                 val announcementsRes = announcementsDeferred.await()
                 val activityRes = activityDeferred.await()
                 val notificationsRes = notificationsDeferred.await()
-                val coursesRes = coursesDeferred.await()
+                val leadsRes = leadsDeferred.await()
+                val certificationsRes = certificationsDeferred.await()
                 val rosterRes = rosterDeferred.await()
                 val postsRes = postsDeferred.await()
 
                 val firstError = listOf(
                     teamRes, tasksRes, milestonesRes, eventsRes, announcementsRes,
-                    activityRes, notificationsRes, coursesRes
+                    activityRes, notificationsRes, certificationsRes
                 ).firstOrNull { it.isFailure }?.exceptionOrNull()?.message
 
                 _uiState.update { cur ->
+                    val certBundle = certificationsRes.getOrNull()
                     cur.copy(
                         workspaceLoading = false,
                         isRefreshing = false,
@@ -530,7 +540,10 @@ class LaunchPadViewModel(
                         activity = activityRes.getOrNull() ?: cur.activity,
                         notifications = notificationsRes.getOrNull()?.notifications ?: cur.notifications,
                         unreadNotificationsCount = notificationsRes.getOrNull()?.unreadCount ?: cur.unreadNotificationsCount,
-                        courses = coursesRes.getOrNull() ?: cur.courses,
+                        projectLeads = leadsRes.getOrNull() ?: cur.projectLeads,
+                        certifications = certBundle?.certifications ?: cur.certifications,
+                        certificationAccess = certBundle?.access ?: cur.certificationAccess,
+                        certificationMemberPermissions = certBundle?.memberPermissions ?: cur.certificationMemberPermissions,
                         rosterUsers = rosterRes.getOrNull() ?: cur.rosterUsers,
                         assignablePosts = postsRes.getOrNull()?.takeIf { it.isNotEmpty() } ?: Designations.ALL_POSTS,
                     )
@@ -694,36 +707,65 @@ class LaunchPadViewModel(
         }
     }
 
-    // ---------- Learning Center (LMS) ----------
-    fun createCourse(draft: CourseDraft) = runMutation("Course published.") {
-        repo.createCourse(draft)
-    }
-
-    fun completeLesson(courseId: String, lessonId: String) = runMutation("Lesson marked complete.") {
-        repo.completeLesson(courseId, lessonId)
-    }
-
-    fun openCertificate(courseId: String) {
+    fun sendLeadMessage(
+        title: String,
+        message: String,
+        sendToAll: Boolean,
+        recipientIds: List<String>,
+    ) {
         viewModelScope.launch {
             _uiState.update { it.copy(actionBusy = true) }
-            runCatching { repo.getCertificate(courseId) }
-                .onSuccess { cert ->
-                    _uiState.update { it.copy(actionBusy = false, activeCertificate = cert) }
+            runCatching { repo.sendLeadMessage(title, message, sendToAll, recipientIds) }
+                .onSuccess { count ->
+                    _uiState.update {
+                        it.copy(
+                            actionBusy = false,
+                            snackbarMessage = "Message sent to $count project lead${if (count == 1) "" else "s"}.",
+                        )
+                    }
+                    if (currentProjectId.isNotBlank()) loadWorkspaceData(currentProjectId)
                 }
                 .onFailure { err ->
                     _uiState.update {
                         it.copy(
                             actionBusy = false,
-                            snackbarMessage = err.message ?: "Complete all lessons to unlock the certificate.",
+                            snackbarMessage = err.message ?: "Could not send message to project lead.",
                         )
                     }
                 }
         }
     }
 
-    fun dismissCertificate() {
-        _uiState.update { it.copy(activeCertificate = null) }
+    // ---------- Certifications Vault ----------
+    fun createCertification(draft: CertificationDraft) = runMutation("Certificate Drive link saved.") {
+        repo.createCertification(draft)
     }
+
+    fun updateCertification(id: String, draft: CertificationDraft) = runMutation("Certificate updated.") {
+        repo.updateCertification(id, draft)
+    }
+
+    fun deleteCertification(id: String) = runMutation("Certificate removed.") {
+        repo.deleteCertification(id)
+    }
+
+    fun addCertificationComment(id: String, text: String) = runMutation("Comment added.") {
+        repo.addCertificationComment(id, text)
+    }
+
+    fun deleteCertificationComment(id: String, commentId: String) = runMutation("Comment removed.") {
+        repo.deleteCertificationComment(id, commentId)
+    }
+
+    fun updateCertificationDefaultAccess(defaultAccess: String) =
+        runMutation("Default certificate access set to $defaultAccess.") {
+            repo.updateCertificationDefaultAccess(defaultAccess)
+        }
+
+    fun updateCertificationMemberAccess(userId: String, access: String) =
+        runMutation("Member certificate access updated.") {
+            repo.updateCertificationMemberAccess(userId, access)
+        }
 
     // ---------- Roster & Admin ----------
     fun assignPrimaryPost(userId: String, post: String) = runMutation("Designation updated to $post.") {
