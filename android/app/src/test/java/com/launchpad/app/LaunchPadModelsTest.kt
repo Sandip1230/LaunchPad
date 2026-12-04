@@ -1,7 +1,8 @@
 package com.launchpad.app
 
 import com.launchpad.app.data.local.SessionPreferences
-import com.launchpad.app.data.model.CoursesResponse
+import com.launchpad.app.data.model.CertificationsResponse
+import com.launchpad.app.data.model.ProjectLeadsResponse
 import com.launchpad.app.data.model.ProjectsResponse
 import com.launchpad.app.data.model.TasksResponse
 import kotlinx.serialization.json.Json
@@ -77,20 +78,38 @@ class LaunchPadModelsTest {
         assertEquals("LaunchPad", projectsRes.projects[0].name)
         assertTrue(projectsRes.projects[0].isOwner)
 
-        val coursesJson = """
+        val certsJson = """
             {
               "success": true,
-              "courses": [
+              "certifications": [
                 {
-                  "_id": "c1",
-                  "title": "Sprint Guide",
-                  "lessons": [{ "_id": "l1", "title": "Intro", "content": "Hello", "order": 0 }],
-                  "progress": { "completedCount": 1, "lessonCount": 1, "completedLessonIds": ["l1"], "completedAt": "2026-12-03T10:00:00Z" }
+                  "_id": "cert1",
+                  "title": "SIH Winner",
+                  "eventName": "Smart India Hackathon",
+                  "driveUrl": "https://drive.google.com/file/d/abc/view",
+                  "uploadedBy": { "_id": "u1", "name": "Sandip", "email": "s@test.com" },
+                  "comments": [{ "_id": "cm1", "authorName": "Aarav", "text": "Verified" }]
                 }
-              ]
+              ],
+              "access": { "level": "comment", "defaultAccess": "view", "canComment": true, "canEdit": false }
             }
         """.trimIndent()
-        val coursesRes = json.decodeFromString<CoursesResponse>(coursesJson)
-        assertTrue(coursesRes.courses[0].isCompleted)
+        val certsRes = json.decodeFromString<CertificationsResponse>(certsJson)
+        assertEquals("SIH Winner", certsRes.certifications[0].title)
+        assertTrue(certsRes.access.canComment)
+
+        val leadsJson = """
+            {
+              "success": true,
+              "project": "LaunchPad",
+              "leads": [
+                { "_id": "l1", "name": "Sandip", "post": "Lead", "isPrimaryLead": true }
+              ],
+              "totalLeadsCount": 1
+            }
+        """.trimIndent()
+        val leadsRes = json.decodeFromString<ProjectLeadsResponse>(leadsJson)
+        assertEquals(1, leadsRes.leads.size)
+        assertTrue(leadsRes.leads[0].isPrimaryLead)
     }
 }
