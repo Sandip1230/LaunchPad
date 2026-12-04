@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Check,
   ClipboardList,
-  LoaderCircle,
   Pencil,
   Plus,
   Search,
@@ -10,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import api from '../api/axios.js';
+import LoadingPillars from '../components/LoadingPillars.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import useConfirmation from '../components/useConfirmation.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -243,7 +243,7 @@ export default function Tasks() {
             </label>
             <div className="flex items-end">
               <button type="submit" className="btn btn-primary w-full" disabled={saving}>
-                {saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
+                {saving ? <LoadingPillars size="sm" inline /> : <Check size={16} aria-hidden="true" />}
                 {saving ? 'Saving…' : editingId ? 'Save changes' : 'Create task'}
               </button>
             </div>
@@ -267,7 +267,7 @@ export default function Tasks() {
       </section>
 
       {loading ? (
-        <div role="status" className="grid min-h-48 place-items-center text-steel-300"><LoaderCircle size={22} className="animate-spin text-accent-300" />Loading tasks…</div>
+        <div className="grid min-h-48 place-items-center"><LoadingPillars size="md" label="Loading tasks…" /></div>
       ) : loadError ? (
         <div className="rounded-xl border border-rose-300/25 bg-rose-400/[0.08] p-5 text-rose-100" role="alert">
           <p>{loadError}</p><button className="mt-2 font-semibold underline underline-offset-4" onClick={() => { setLoading(true); loadTasks(); }}>Retry</button>
