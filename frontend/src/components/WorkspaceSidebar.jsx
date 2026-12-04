@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import {
   Activity,
+  Award,
   CalendarDays,
   ChevronDown,
   ClipboardList,
   Flag,
-  LayoutDashboard,
-  Menu,
-  Megaphone,
-  Mail,
   FolderKanban,
-  GraduationCap,
+  LayoutDashboard,
+  Mail,
+  Megaphone,
+  Menu,
   UserRound,
   UsersRound,
 } from 'lucide-react';
@@ -144,10 +144,10 @@ export default function WorkspaceSidebar() {
                   onClick={closeMenu}
                 />
                 <SidebarItem
-                  to="/learning"
-                  label="Learning"
-                  icon={GraduationCap}
-                  active={pathname === '/learning'}
+                  to="/certifications"
+                  label="Certifications"
+                  icon={Award}
+                  active={pathname === '/certifications'}
                   onClick={closeMenu}
                 />
               </div>
@@ -180,14 +180,23 @@ export default function WorkspaceSidebar() {
             </div>
           </nav>
 
-          {activeProject?.lead?.email && (
-            <a
-              href={`mailto:${activeProject.lead.email}?subject=${encodeURIComponent(`LaunchPad: ${activeProject.name}`)}`}
-              className="mt-4 flex min-h-11 items-center gap-3 rounded-xl border border-accent-300/20 bg-accent-400/[0.06] px-3 text-sm font-medium text-accent-100 hover:bg-accent-400/[0.12]"
+          {activeProject && (
+            <Link
+              to="/contact-lead"
+              onClick={closeMenu}
+              aria-current={pathname === '/contact-lead' ? 'page' : undefined}
+              className={`mt-4 flex min-h-11 items-center gap-3 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-300 ${
+                pathname === '/contact-lead'
+                  ? 'border-accent-300/45 bg-accent-600/25 text-accent-100'
+                  : 'border-accent-300/20 bg-accent-400/[0.06] text-accent-100 hover:bg-accent-400/[0.12]'
+              }`}
             >
               <Mail size={17} aria-hidden="true" />
-              Contact project lead
-            </a>
+              <span className="min-w-0 flex-1 truncate">Contact project lead</span>
+              {pathname === '/contact-lead' && (
+                <span className="size-1.5 rounded-full bg-accent-200" aria-hidden="true" />
+              )}
+            </Link>
           )}
 
           <div className="mt-5 flex min-w-0 items-center gap-3 border-t border-steel-300/15 px-2 pt-4">
