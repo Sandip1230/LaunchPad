@@ -1,5 +1,11 @@
 package com.launchpad.app.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,11 +29,10 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.FolderSpecial
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,13 +69,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.launchpad.app.data.model.AppThemeMode
 import com.launchpad.app.ui.components.LaunchPadBrandMark
+import com.launchpad.app.ui.components.LoadingPillars
 import com.launchpad.app.ui.screens.AdminRosterScreen
 import com.launchpad.app.ui.screens.AuthScreen
+import com.launchpad.app.ui.screens.CertificationsScreen
 import com.launchpad.app.ui.screens.DashboardScreen
 import com.launchpad.app.ui.screens.DpdpLegalSheet
 import com.launchpad.app.ui.screens.DpdpLegalTab
 import com.launchpad.app.ui.screens.HubScreen
-import com.launchpad.app.ui.screens.LearningScreen
 import com.launchpad.app.ui.screens.PlanScreen
 import com.launchpad.app.ui.screens.ProjectsScreen
 import com.launchpad.app.ui.screens.SettingsSheet
@@ -88,7 +94,7 @@ private enum class TopLevelDestination(
     TASKS("tasks", "Tasks", Icons.AutoMirrored.Rounded.Assignment),
     PLAN("plan", "Plan", Icons.Rounded.CalendarMonth),
     HUB("hub", "Hub", Icons.Rounded.Campaign),
-    LEARN("learn", "Learn", Icons.Rounded.School),
+    CERTS("certs", "Certs", Icons.Rounded.WorkspacePremium),
 }
 
 private const val ROUTE_ROSTER = "roster"
@@ -125,10 +131,11 @@ fun LaunchPadApp(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 LaunchPadBrandMark(size = 56.dp)
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    strokeWidth = 2.5.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                LoadingPillars(
+                    pillarCount = 5,
+                    pillarWidth = 4.5.dp,
+                    pillarHeight = 32.dp,
+                    spacing = 4.dp,
                 )
             }
         }
@@ -349,6 +356,42 @@ fun LaunchPadApp(
                     navController = navController,
                     startDestination = TopLevelDestination.HOME.route,
                     modifier = Modifier.weight(1f),
+                    enterTransition = {
+                        slideInHorizontally(
+                            animationSpec = tween(240, easing = FastOutSlowInEasing),
+                            initialOffsetX = { fullWidth -> fullWidth / 5 },
+                        ) + scaleIn(
+                            animationSpec = tween(240, easing = FastOutSlowInEasing),
+                            initialScale = 0.965f,
+                        )
+                    },
+                    exitTransition = {
+                        slideOutHorizontally(
+                            animationSpec = tween(200, easing = FastOutSlowInEasing),
+                            targetOffsetX = { fullWidth -> -fullWidth / 8 },
+                        ) + scaleOut(
+                            animationSpec = tween(200, easing = FastOutSlowInEasing),
+                            targetScale = 0.975f,
+                        )
+                    },
+                    popEnterTransition = {
+                        slideInHorizontally(
+                            animationSpec = tween(240, easing = FastOutSlowInEasing),
+                            initialOffsetX = { fullWidth -> -fullWidth / 5 },
+                        ) + scaleIn(
+                            animationSpec = tween(240, easing = FastOutSlowInEasing),
+                            initialScale = 0.965f,
+                        )
+                    },
+                    popExitTransition = {
+                        slideOutHorizontally(
+                            animationSpec = tween(200, easing = FastOutSlowInEasing),
+                            targetOffsetX = { fullWidth -> fullWidth / 8 },
+                        ) + scaleOut(
+                            animationSpec = tween(200, easing = FastOutSlowInEasing),
+                            targetScale = 0.975f,
+                        )
+                    },
                 ) {
                     composable(TopLevelDestination.HOME.route) {
                         DashboardScreen(
@@ -398,25 +441,29 @@ fun LaunchPadApp(
                             onMarkNotificationRead = viewModel::markNotificationRead,
                             onMarkAllNotificationsRead = viewModel::markAllNotificationsRead,
                             onSendTeamMessage = viewModel::sendTeamMessage,
+                            onSendLeadMessage = viewModel::sendLeadMessage,
                             onNavigateFromNotification = { link ->
                                 when {
                                     link.contains("task") -> navigateTopLevel(TopLevelDestination.TASKS.route)
                                     link.contains("milestone") || link.contains("calendar") ->
                                         navigateTopLevel(TopLevelDestination.PLAN.route)
-                                    link.contains("learning") -> navigateTopLevel(TopLevelDestination.LEARN.route)
+                                    link.contains("cert") -> navigateTopLevel(TopLevelDestination.CERTS.route)
                                 }
                             },
                         )
                     }
 
-                    composable(TopLevelDestination.LEARN.route) {
-                        LearningScreen(
+                    composable(TopLevelDestination.CERTS.route) {
+                        CertificationsScreen(
                             uiState = uiState,
                             onRefresh = viewModel::refreshWorkspace,
-                            onCreateCourse = viewModel::createCourse,
-                            onCompleteLesson = viewModel::completeLesson,
-                            onOpenCertificate = viewModel::openCertificate,
-                            onDismissCertificate = viewModel::dismissCertificate,
+                            onCreateCertification = viewModel::createCertification,
+                            onUpdateCertification = viewModel::updateCertification,
+                            onDeleteCertification = viewModel::deleteCertification,
+                            onAddComment = viewModel::addCertificationComment,
+                            onDeleteComment = viewModel::deleteCertificationComment,
+                            onUpdateDefaultAccess = viewModel::updateCertificationDefaultAccess,
+                            onUpdateMemberAccess = viewModel::updateCertificationMemberAccess,
                         )
                     }
 
