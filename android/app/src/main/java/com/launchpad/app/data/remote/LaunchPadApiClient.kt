@@ -6,14 +6,15 @@ import com.launchpad.app.data.model.AnnouncementResponse
 import com.launchpad.app.data.model.AnnouncementsResponse
 import com.launchpad.app.data.model.ApiErrorResponse
 import com.launchpad.app.data.model.AuthResponse
-import com.launchpad.app.data.model.CertificateResponse
-import com.launchpad.app.data.model.CourseDraft
-import com.launchpad.app.data.model.CoursesResponse
+import com.launchpad.app.data.model.CertificationAccessResponse
+import com.launchpad.app.data.model.CertificationDraft
+import com.launchpad.app.data.model.CertificationResponse
+import com.launchpad.app.data.model.CertificationsResponse
 import com.launchpad.app.data.model.EventDraft
 import com.launchpad.app.data.model.EventResponse
 import com.launchpad.app.data.model.EventsResponse
 import com.launchpad.app.data.model.HealthResponse
-import com.launchpad.app.data.model.LessonCompleteResponse
+import com.launchpad.app.data.model.LeadMessageResponse
 import com.launchpad.app.data.model.MeResponse
 import com.launchpad.app.data.model.MessageResponse
 import com.launchpad.app.data.model.MilestoneDraft
@@ -24,6 +25,7 @@ import com.launchpad.app.data.model.NotificationsResponse
 import com.launchpad.app.data.model.PhotoUploadResponse
 import com.launchpad.app.data.model.PostsResponse
 import com.launchpad.app.data.model.ProjectCreateResponse
+import com.launchpad.app.data.model.ProjectLeadsResponse
 import com.launchpad.app.data.model.ProjectsResponse
 import com.launchpad.app.data.model.TaskDraft
 import com.launchpad.app.data.model.TasksResponse
@@ -442,34 +444,78 @@ class LaunchPadApiClient(
         return requestJson("POST", "/workspace/messages", payload = payload)
     }
 
-    // ---------- Learning Center (LMS) ----------
-    suspend fun getCourses(projectId: String? = null): CoursesResponse =
-        requestJson("GET", "/learning/courses", projectIdOverride = projectId)
+    suspend fun getProjectLeads(projectId: String? = null): ProjectLeadsResponse =
+        requestJson("GET", "/workspace/leads", projectIdOverride = projectId)
 
-    suspend fun createCourse(draft: CourseDraft): MessageResponse {
+    suspend fun sendLeadMessage(
+        title: String,
+        message: String,
+        sendToAll: Boolean,
+        recipientIds: List<String>,
+    ): LeadMessageResponse {
+        val payload = buildJsonObject {
+            put("title", title.trim())
+            put("message", message.trim())
+            put("sendToAll", sendToAll)
+            if (!sendToAll) {
+                put("recipientIds", buildJsonArray { recipientIds.forEach { add(JsonPrimitive(it)) } })
+            }
+        }
+        return requestJson("POST", "/workspace/lead-messages", payload = payload)
+    }
+
+    // ---------- Certifications Vault ----------
+    suspend fun getCertifications(projectId: String? = null): CertificationsResponse =
+        requestJson("GET", "/certifications", projectIdOverride = projectId)
+
+    suspend fun createCertification(draft: CertificationDraft): CertificationResponse {
         val payload = buildJsonObject {
             put("title", draft.title.trim())
-            put("description", draft.description.trim())
+            put("eventName", draft.eventName.trim())
+            put("driveUrl", draft.driveUrl.trim())
+            if (!draft.issuedAtIso.isNullOrBlank()) put("issuedAt", draft.issuedAtIso)
+            put("notes", draft.notes.trim())
+        }
+        return requestJson("POST", "/certifications", payload = payload)
+    }
+
+    suspend fun updateCertification(id: String, draft: CertificationDraft): CertificationResponse {
+        val payload = buildJsonObject {
+            put("title", draft.title.trim())
+            put("eventName", draft.eventName.trim())
+            put("driveUrl", draft.driveUrl.trim())
+            if (draft.issuedAtIso.isNullOrBlank()) put("issuedAt", JsonNull) else put("issuedAt", draft.issuedAtIso)
+            put("notes", draft.notes.trim())
+        }
+        return requestJson("PATCH", "/certifications/$id", payload = payload)
+    }
+
+    suspend fun deleteCertification(id: String): MessageResponse =
+        requestJson("DELETE", "/certifications/$id")
+
+    suspend fun addCertificationComment(id: String, text: String): CertificationResponse {
+        val payload = buildJsonObject { put("text", text.trim()) }
+        return requestJson("POST", "/certifications/$id/comments", payload = payload)
+    }
+
+    suspend fun deleteCertificationComment(id: String, commentId: String): CertificationResponse =
+        requestJson("DELETE", "/certifications/$id/comments/$commentId")
+
+    suspend fun updateCertificationDefaultAccess(defaultAccess: String): CertificationAccessResponse {
+        val payload = buildJsonObject { put("defaultAccess", defaultAccess) }
+        return requestJson("PATCH", "/certifications/access", payload = payload)
+    }
+
+    suspend fun updateCertificationMemberAccess(userId: String, access: String): CertificationAccessResponse {
+        val payload = buildJsonObject {
             put(
-                "lessons",
-                buildJsonArray {
-                    draft.lessons.forEach { lesson ->
-                        add(
-                            buildJsonObject {
-                                put("title", lesson.title.trim())
-                                put("content", lesson.content.trim())
-                            }
-                        )
-                    }
+                "memberAccess",
+                buildJsonObject {
+                    put("userId", userId)
+                    put("access", access)
                 }
             )
         }
-        return requestJson("POST", "/learning/courses", payload = payload)
+        return requestJson("PATCH", "/certifications/access", payload = payload)
     }
-
-    suspend fun completeLesson(courseId: String, lessonId: String): LessonCompleteResponse =
-        requestJson("POST", "/learning/courses/$courseId/lessons/$lessonId/complete")
-
-    suspend fun getCertificate(courseId: String): CertificateResponse =
-        requestJson("GET", "/learning/courses/$courseId/certificate")
 }
