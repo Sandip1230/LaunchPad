@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LoaderCircle, Megaphone, Pencil, Pin, Send, Trash2, X } from 'lucide-react';
+import { Megaphone, Pencil, Pin, Send, Trash2, X } from 'lucide-react';
 import api from '../api/axios.js';
+import LoadingPillars from '../components/LoadingPillars.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import useConfirmation from '../components/useConfirmation.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -103,13 +104,13 @@ export default function Announcements() {
             <label className="inline-flex items-center gap-2 text-sm text-steel-300"><input type="checkbox" className="accent-[var(--color-accent-400)]" checked={draft.pinned} onChange={(event) => setDraft({ ...draft, pinned: event.target.checked })} />Pin this announcement</label>
             <div className="flex items-center gap-2">
               {editingId && <button type="button" className="btn btn-ghost" onClick={() => { setEditingId(null); setDraft(blank); }}><X size={15} aria-hidden="true" />Cancel</button>}
-              <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}{saving ? 'Saving…' : editingId ? 'Save update' : 'Publish announcement'}</button>
+              <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? <LoadingPillars size="sm" inline /> : <Send size={16} aria-hidden="true" />}{saving ? 'Saving…' : editingId ? 'Save update' : 'Publish announcement'}</button>
             </div>
           </div>
         </form>
       </section>}
 
-      {loading ? <div className="grid min-h-48 place-items-center text-steel-300" role="status"><LoaderCircle size={22} className="animate-spin text-accent-300" />Loading announcements…</div> : !error && items.length === 0 ? (
+      {loading ? <div className="grid min-h-48 place-items-center"><LoadingPillars size="md" label="Loading announcements…" /></div> : !error && items.length === 0 ? (
         <div className="metal-card px-6 py-14 text-center"><Megaphone size={28} className="mx-auto text-accent-300" aria-hidden="true" /><h2 className="mt-4 font-display text-xl font-semibold text-steel-100">No announcements yet</h2><p className="mt-2 text-sm text-steel-400">{isAdmin ? 'Post the first update above.' : 'Team-wide updates will appear here.'}</p></div>
       ) : error && items.length === 0 ? null : <div className="space-y-3">
         {items.map((item) => <article key={item._id} className={`metal-card p-5 sm:p-6 ${item.pinned ? 'border-accent-300/30' : ''}`}>
