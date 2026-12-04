@@ -100,7 +100,7 @@ test('notifications require an owner and supported type', async () => {
 });
 
 test('project messages and membership changes are supported notification types', async () => {
-  for (const type of ['team_message', 'member_joined', 'member_left']) {
+  for (const type of ['team_message', 'lead_message', 'member_joined', 'member_left']) {
     const notification = new Notification({
       projectId,
       recipient: userId,
