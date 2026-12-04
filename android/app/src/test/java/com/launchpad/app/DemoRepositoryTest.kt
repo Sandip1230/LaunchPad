@@ -1,6 +1,7 @@
 package com.launchpad.app
 
 import com.launchpad.app.data.model.AnnouncementDraft
+import com.launchpad.app.data.model.CertificationDraft
 import com.launchpad.app.data.model.TaskDraft
 import com.launchpad.app.data.repository.DemoLaunchPadRepository
 import kotlinx.coroutines.test.runTest
@@ -11,7 +12,7 @@ import org.junit.Test
 class DemoRepositoryTest {
 
     @Test
-    fun supportsFullWorkspaceCrudAndCourseCertificateUnlock() = runTest {
+    fun supportsWorkspaceCrudCertificationsAndLeadMessaging() = runTest {
         val repo = DemoLaunchPadRepository()
         val projects = repo.getProjects()
         assertTrue(projects.isNotEmpty())
@@ -25,13 +26,28 @@ class DemoRepositoryTest {
         repo.createAnnouncement(AnnouncementDraft(title = "Demo Live", message = "APK tested", pinned = true))
         assertTrue(repo.getAnnouncements(pid).first().pinned)
 
-        val courses = repo.getCourses(pid)
-        val incomplete = courses.first { !it.isCompleted }
-        val remainingLesson = incomplete.lessons.first { !incomplete.progress.completedLessonIds.contains(it.id) }
-        val result = repo.completeLesson(incomplete.id, remainingLesson.id)
-        assertTrue(result.completedAt != null)
+        val cert = repo.createCertification(
+            CertificationDraft(
+                title = "Hackathon 2026 Winner",
+                eventName = "Smart India Hackathon",
+                driveUrl = "https://drive.google.com/file/d/test123/view",
+            )
+        )
+        assertEquals("Hackathon 2026 Winner", cert.title)
+        val commented = repo.addCertificationComment(cert.id, "Great achievement!")
+        assertEquals(1, commented.comments.size)
 
-        val cert = repo.getCertificate(incomplete.id)
-        assertEquals(incomplete.title, cert.course)
+        val updatedAccess = repo.updateCertificationDefaultAccess("comment")
+        assertEquals("comment", updatedAccess.access.defaultAccess)
+
+        val leads = repo.getProjectLeads(pid)
+        assertTrue(leads.isNotEmpty())
+        val sentCount = repo.sendLeadMessage(
+            title = "Need review",
+            message = "Please review our pitch deck.",
+            sendToAll = false,
+            recipientIds = listOf(leads.first().id),
+        )
+        assertEquals(1, sentCount)
     }
 }
