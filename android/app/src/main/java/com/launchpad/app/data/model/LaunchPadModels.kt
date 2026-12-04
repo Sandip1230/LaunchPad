@@ -279,60 +279,102 @@ data class NotificationResponse(
 )
 
 @Serializable
-data class CourseLesson(
+data class ProjectLeadOption(
     @SerialName("_id") val id: String = "",
-    val title: String = "",
-    val content: String = "",
-    val order: Int = 0,
+    val name: String = "",
+    val photo: String? = null,
+    val post: String = "Lead",
+    val additionalDesignations: List<String> = emptyList(),
+    val isPrimaryLead: Boolean = false,
 )
 
 @Serializable
-data class CourseProgress(
-    val completedCount: Int = 0,
-    val lessonCount: Int = 0,
-    val completedAt: String? = null,
-    val completedLessonIds: List<String> = emptyList(),
-)
-
-@Serializable
-data class LearningCourse(
-    @SerialName("_id") val id: String = "",
-    val title: String = "",
-    val description: String = "",
-    val lessons: List<CourseLesson> = emptyList(),
-    val progress: CourseProgress = CourseProgress(),
-    val createdAt: String? = null,
-) {
-    val isCompleted: Boolean
-        get() = progress.lessonCount > 0 && progress.completedCount >= progress.lessonCount
-}
-
-@Serializable
-data class CoursesResponse(
+data class ProjectLeadsResponse(
     val success: Boolean = false,
-    val courses: List<LearningCourse> = emptyList(),
-)
-
-@Serializable
-data class LessonCompleteResponse(
-    val success: Boolean = false,
-    val completedLessonIds: List<String> = emptyList(),
-    val completedAt: String? = null,
-)
-
-@Serializable
-data class CourseCertificate(
-    val id: String = "",
-    val learner: String = "",
-    val course: String = "",
     val project: String = "",
-    val completedAt: String = "",
+    val leads: List<ProjectLeadOption> = emptyList(),
+    val totalLeadsCount: Int = 0,
 )
 
 @Serializable
-data class CertificateResponse(
+data class LeadMessageResponse(
     val success: Boolean = false,
-    val certificate: CourseCertificate? = null,
+    val recipientCount: Int = 0,
+)
+
+@Serializable
+data class CertificationUploader(
+    @SerialName("_id") val id: String = "",
+    val name: String = "",
+    val email: String = "",
+    val photo: String? = null,
+)
+
+@Serializable
+data class CertificationComment(
+    @SerialName("_id") val id: String = "",
+    val author: NamedRef? = null,
+    val authorName: String = "",
+    val text: String = "",
+    val createdAt: String? = null,
+)
+
+@Serializable
+data class ProjectCertification(
+    @SerialName("_id") val id: String = "",
+    val title: String = "",
+    val eventName: String = "",
+    val driveUrl: String = "",
+    val issuedAt: String? = null,
+    val notes: String = "",
+    val uploadedBy: CertificationUploader? = null,
+    val comments: List<CertificationComment> = emptyList(),
+    val createdAt: String? = null,
+)
+
+@Serializable
+data class CertificationAccessInfo(
+    val level: String = "view",
+    val defaultAccess: String = "view",
+    val isLead: Boolean = false,
+    val canUpload: Boolean = true,
+    val canComment: Boolean = false,
+    val canEdit: Boolean = false,
+    val canRemoveAny: Boolean = false,
+    val canManageAccess: Boolean = false,
+)
+
+@Serializable
+data class CertificationMemberPermission(
+    @SerialName("_id") val id: String = "",
+    val name: String = "",
+    val email: String = "",
+    val photo: String? = null,
+    val post: String = "Unassigned",
+    val access: String = "",
+    val effectiveAccess: String = "view",
+)
+
+@Serializable
+data class CertificationsResponse(
+    val success: Boolean = false,
+    val certifications: List<ProjectCertification> = emptyList(),
+    val access: CertificationAccessInfo = CertificationAccessInfo(),
+    val memberPermissions: List<CertificationMemberPermission> = emptyList(),
+)
+
+@Serializable
+data class CertificationResponse(
+    val success: Boolean = false,
+    val certification: ProjectCertification? = null,
+)
+
+@Serializable
+data class CertificationAccessResponse(
+    val success: Boolean = false,
+    val defaultAccess: String = "view",
+    val access: CertificationAccessInfo = CertificationAccessInfo(),
+    val memberPermissions: List<CertificationMemberPermission> = emptyList(),
 )
 
 @Serializable
@@ -375,15 +417,12 @@ data class AnnouncementDraft(
     val pinned: Boolean = false,
 )
 
-data class LessonDraft(
+data class CertificationDraft(
     val title: String,
-    val content: String,
-)
-
-data class CourseDraft(
-    val title: String,
-    val description: String,
-    val lessons: List<LessonDraft>,
+    val eventName: String = "",
+    val driveUrl: String,
+    val issuedAtIso: String? = null,
+    val notes: String = "",
 )
 
 enum class AppThemeMode(val value: String, val label: String) {
