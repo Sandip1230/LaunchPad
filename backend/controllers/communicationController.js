@@ -1,7 +1,8 @@
 import ActivityEntry from '../models/ActivityEntry.js';
 import Announcement from '../models/Announcement.js';
 import Notification from '../models/Notification.js';
-import { notifyMembers, recordActivity } from '../utils/workspace.js';
+import { collectProjectLeads } from '../utils/leadership.js';
+import { notifyMembers, notifyUsers, recordActivity } from '../utils/workspace.js';
 
 const announcementFields = ['title', 'message', 'pinned'];
 const pickAnnouncementFields = (body) =>
@@ -157,6 +158,95 @@ export const sendTeamMessage = async (req, res, next) => {
       message,
     });
     res.status(201).json({ success: true, recipientCount });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const loadProjectLeadDirectory = async (req) => {
+  await req.project.populate([
+    { path: 'lead', select: 'name email photo role isActive +profilePhotoToken' },
+    { path: 'owner', select: 'name email photo role isActive +profilePhotoToken' },
+    { path: 'members.user', select: 'name email photo role isActive +profilePhotoToken' },
+  ]);
+  return collectProjectLeads(req.project, { excludeUserId: req.user._id });
+};
+
+export const getProjectLeads = async (req, res, next) => {
+  try {
+    const { allLeads, selectableLeads } = await loadProjectLeadDirectory(req);
+    res.json({
+      success: true,
+      project: req.project.name,
+      leads: selectableLeads.map(({ _id, name, photo, post, additionalDesignations, isPrimaryLead }) => ({
+        _id,
+        name,
+        photo,
+        post,
+        additionalDesignations,
+        isPrimaryLead,
+      })),
+      totalLeadsCount: allLeads.length,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const sendLeadMessage = async (req, res, next) => {
+  try {
+    const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';
+    const message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
+    if (!title || title.length > 140 || !message || message.length > 4000) {
+      res.status(400);
+      throw new Error('Provide a subject up to 140 characters and a message up to 4,000 characters');
+    }
+
+    const { selectableLeads } = await loadProjectLeadDirectory(req);
+    if (!selectableLeads.length) {
+      res.status(400);
+      throw new Error('There are no other project leads available to message in this project');
+    }
+
+    const leadsById = new Map(selectableLeads.map((lead) => [lead._id.toString(), lead]));
+    const sendToAll =
+      req.body.sendToAll === true ||
+      req.body.recipientIds === 'all' ||
+      (req.body.sendToAll !== false && req.body.recipientIds === undefined);
+
+    let targetLeads;
+    if (sendToAll) {
+      targetLeads = selectableLeads;
+    } else {
+      if (!Array.isArray(req.body.recipientIds) || !req.body.recipientIds.length) {
+        res.status(400);
+        throw new Error('Select at least one project lead to message');
+      }
+      const uniqueIds = [...new Set(req.body.recipientIds.map(String))];
+      const invalidId = uniqueIds.find((id) => !leadsById.has(id));
+      if (invalidId) {
+        res.status(400);
+        throw new Error('One or more selected recipients are not leads in this project');
+      }
+      targetLeads = uniqueIds.map((id) => leadsById.get(id));
+    }
+
+    const recipientCount = await notifyUsers(
+      req,
+      targetLeads.map((lead) => lead._id),
+      {
+        type: 'lead_message',
+        title,
+        message,
+        link: '/notifications',
+      }
+    );
+
+    res.status(201).json({
+      success: true,
+      recipientCount,
+      recipients: targetLeads.map(({ _id, name, post }) => ({ _id, name, post })),
+    });
   } catch (error) {
     next(error);
   }
