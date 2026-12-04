@@ -11,8 +11,10 @@ import {
   getActivity,
   getAnnouncements,
   getNotifications,
+  getProjectLeads,
   markAllNotificationsRead,
   markNotificationRead,
+  sendLeadMessage,
   sendTeamMessage,
   updateAnnouncement,
 } from '../controllers/communicationController.js';
@@ -58,6 +60,8 @@ router.delete('/announcements/:id', projectLeadOnly, deleteAnnouncement);
 
 router.get('/notifications', getNotifications);
 router.post('/messages', projectLeadershipOnly, sendTeamMessage);
+router.get('/leads', getProjectLeads);
+router.post('/lead-messages', sendLeadMessage);
 router.patch('/notifications/read-all', markAllNotificationsRead);
 router.patch('/notifications/:id/read', markNotificationRead);
 
