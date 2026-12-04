@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Flag, LoaderCircle, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Flag, Pencil, Plus, Trash2, X } from 'lucide-react';
 import api from '../api/axios.js';
+import LoadingPillars from '../components/LoadingPillars.jsx';
 import WorkspaceLayout from '../components/WorkspaceLayout.jsx';
 import useConfirmation from '../components/useConfirmation.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -147,7 +148,7 @@ export default function Milestones() {
               <textarea rows={2} maxLength={2000} className="input-metal resize-y" value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="Describe the outcome or deliverable" />
             </label>
             <div className="flex items-end">
-              <button className="btn btn-primary w-full" type="submit" disabled={saving}>{saving ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}{saving ? 'Saving…' : editingId ? 'Save changes' : 'Add milestone'}</button>
+              <button className="btn btn-primary w-full" type="submit" disabled={saving}>{saving ? <LoadingPillars size="sm" inline /> : <Check size={16} aria-hidden="true" />}{saving ? 'Saving…' : editingId ? 'Save changes' : 'Add milestone'}</button>
             </div>
           </form>
         </section>
@@ -158,7 +159,7 @@ export default function Milestones() {
         <p className="text-steel-400">{isAdmin ? 'You manage the team roadmap' : 'Shared team roadmap'}</p>
       </div>
 
-      {loading ? <div className="grid min-h-48 place-items-center text-steel-300" role="status"><LoaderCircle size={22} className="animate-spin text-accent-300" />Loading milestones…</div> : milestones.length === 0 && error ? null : milestones.length === 0 ? (
+      {loading ? <div className="grid min-h-48 place-items-center"><LoadingPillars size="md" label="Loading milestones…" /></div> : milestones.length === 0 && error ? null : milestones.length === 0 ? (
         <div className="metal-card px-6 py-14 text-center">
           <Flag size={28} className="mx-auto text-accent-300" aria-hidden="true" />
           <h2 className="mt-4 font-display text-xl font-semibold text-steel-100">No milestones yet</h2>
