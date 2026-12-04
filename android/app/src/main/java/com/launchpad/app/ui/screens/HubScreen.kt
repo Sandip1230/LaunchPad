@@ -34,9 +34,11 @@ import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.GroupAdd
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.PersonRemove
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,6 +67,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.launchpad.app.data.model.ActivityEntry
 import com.launchpad.app.data.model.AnnouncementDraft
+import com.launchpad.app.data.model.ProjectLeadOption
 import com.launchpad.app.data.model.WorkspaceAnnouncement
 import com.launchpad.app.data.model.WorkspaceNotification
 import com.launchpad.app.domain.DateFormatter
@@ -92,12 +95,14 @@ fun HubScreen(
     onMarkNotificationRead: (String) -> Unit,
     onMarkAllNotificationsRead: () -> Unit,
     onSendTeamMessage: (title: String, message: String) -> Unit,
+    onSendLeadMessage: (title: String, message: String, sendToAll: Boolean, recipientIds: List<String>) -> Unit,
     onNavigateFromNotification: (String) -> Unit,
 ) {
     var activeTab by rememberSaveable { mutableStateOf(HubTab.ANNOUNCEMENTS) }
     var editingAnnouncement by remember { mutableStateOf<WorkspaceAnnouncement?>(null) }
     var showCreateAnnouncement by remember { mutableStateOf(false) }
     var showTeamMessageSheet by remember { mutableStateOf(false) }
+    var showLeadMessageSheet by remember { mutableStateOf(false) }
     var deleteCandidate by remember { mutableStateOf<WorkspaceAnnouncement?>(null) }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -132,11 +137,22 @@ fun HubScreen(
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
-                            if (activeTab == HubTab.NOTIFICATIONS && uiState.unreadNotificationsCount > 0) {
-                                TextButton(onClick = onMarkAllNotificationsRead) {
-                                    Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Mark all read")
+                            if (activeTab == HubTab.NOTIFICATIONS) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    if (uiState.projectLeads.isNotEmpty()) {
+                                        TextButton(onClick = { showLeadMessageSheet = true }) {
+                                            Icon(Icons.Rounded.Mail, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("Message lead")
+                                        }
+                                    }
+                                    if (uiState.unreadNotificationsCount > 0) {
+                                        TextButton(onClick = onMarkAllNotificationsRead) {
+                                            Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("Read all")
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -258,6 +274,17 @@ fun HubScreen(
         )
     }
 
+    if (showLeadMessageSheet) {
+        LeadMessageSheet(
+            leads = uiState.projectLeads,
+            onDismiss = { showLeadMessageSheet = false },
+            onSend = { title, message, sendToAll, recipientIds ->
+                onSendLeadMessage(title, message, sendToAll, recipientIds)
+                showLeadMessageSheet = false
+            },
+        )
+    }
+
     if (showCreateAnnouncement || editingAnnouncement != null) {
         val target = editingAnnouncement
         AnnouncementEditorSheet(
@@ -357,6 +384,7 @@ private fun NotificationCard(
         "milestone" -> Icons.Rounded.Flag
         "event" -> Icons.Rounded.CalendarMonth
         "team_message" -> Icons.Rounded.Forum
+        "lead_message" -> Icons.Rounded.Mail
         "member_joined" -> Icons.Rounded.GroupAdd
         "member_left" -> Icons.Rounded.PersonRemove
         else -> Icons.Rounded.Campaign
@@ -439,6 +467,7 @@ private fun ActivityCard(entry: ActivityEntry) {
         "task" -> Icons.AutoMirrored.Rounded.Assignment
         "milestone" -> Icons.Rounded.Flag
         "event" -> Icons.Rounded.CalendarMonth
+        "certification" -> Icons.Rounded.WorkspacePremium
         else -> Icons.Rounded.Campaign
     }
 
@@ -606,6 +635,129 @@ private fun TeamMessageSheet(
                 Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Send to team")
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LeadMessageSheet(
+    leads: List<ProjectLeadOption>,
+    onDismiss: () -> Unit,
+    onSend: (title: String, message: String, sendToAll: Boolean, recipientIds: List<String>) -> Unit,
+) {
+    var sendToAll by remember(leads) { mutableStateOf(leads.size > 1) }
+    var selectedIds by remember(leads) {
+        mutableStateOf(if (leads.size == 1) setOf(leads.first().id) else emptySet())
+    }
+    var title by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(text = "Message the project lead", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                text = "Select an individual lead, multiple leads, or all leads at once.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            if (leads.size > 1) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            sendToAll = !sendToAll
+                            if (!sendToAll && selectedIds.isEmpty()) {
+                                selectedIds = setOf(leads.first().id)
+                            }
+                        },
+                ) {
+                    Checkbox(
+                        checked = sendToAll,
+                        onCheckedChange = { checked ->
+                            sendToAll = checked
+                            if (!checked && selectedIds.isEmpty()) {
+                                selectedIds = setOf(leads.first().id)
+                            }
+                        },
+                    )
+                    Text("All leads (${leads.size})", style = MaterialTheme.typography.titleSmall)
+                }
+            }
+
+            leads.forEach { lead ->
+                val checked = sendToAll || selectedIds.contains(lead.id)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            if (sendToAll) {
+                                sendToAll = false
+                                selectedIds = setOf(lead.id)
+                            } else {
+                                selectedIds = if (selectedIds.contains(lead.id)) selectedIds - lead.id else selectedIds + lead.id
+                            }
+                        },
+                ) {
+                    Checkbox(
+                        checked = checked,
+                        onCheckedChange = {
+                            if (sendToAll) {
+                                sendToAll = false
+                                selectedIds = setOf(lead.id)
+                            } else {
+                                selectedIds = if (selectedIds.contains(lead.id)) selectedIds - lead.id else selectedIds + lead.id
+                            }
+                        },
+                    )
+                    Column {
+                        Text(lead.name, style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = lead.post,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            OutlinedTextField(
+                value = title,
+                onValueChange = { if (it.length <= 140) title = it },
+                label = { Text("Subject *") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = message,
+                onValueChange = { if (it.length <= 4000) message = it },
+                label = { Text("Message *") },
+                minLines = 3,
+                maxLines = 6,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = { onSend(title, message, sendToAll, selectedIds.toList()) },
+                enabled = title.isNotBlank() && message.isNotBlank() && (sendToAll || selectedIds.isNotEmpty()),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Send to lead")
             }
         }
     }
