@@ -14,8 +14,8 @@ Native Android companion app for **LaunchPad**, built with **Kotlin**, **Jetpack
   - **Dashboard**: Personalized greeting, daily role-based quote (deterministic midnight rotation matching the web app), profile photo upload via Android Photo Picker (`JPEG`/`PNG`/`WebP`, <= 2 MB), active designation & project summary, and 4-tier **Project Team Hierarchy**.
   - **Tasks**: Status filters, search, one-tap status progression, plus lead task creation/editing/deletion with active roster assignment.
   - **Plan (Milestones & Team Calendar)**: Milestone progress tracking and interactive Month Calendar grid showing events, task deadlines, and milestone markers.
-  - **Hub (Announcements, Notifications, Activity)**: Pinned-first announcements, unread badge & inbox notifications with mark-read actions, and chronological team activity feed.
-  - **Learning Center (LMS)**: Course progress tracking, lesson reader & completion, lead course builder, and gold **Course Completion Certificates** with Android Share integration.
+  - **Hub (Announcements, Notifications, Activity)**: Pinned-first announcements, inbox-first notifications with mark-read actions, team broadcast composer for leads, in-app **Message the Project Lead** (individual, multiple, or all leads), and chronological team activity feed.
+  - **Certifications Vault**: Shared Google Drive certificate link repository for all members and leads, search, comments, and lead-managed **View / Comment / Edit** access permissions.
   - **Team Roster & Projects**: Searchable 90-designation picker, additional designations multi-select, pause/activate member access, add/remove members, and workspace owner multi-project creation & lead transfer.
 - **Interactive Demo Workspace**: Explore every workflow offline without creating an account first.
 - **Adaptive Android Layout**: Edge-to-edge Material 3 `NavigationBar` on phones and `NavigationRail` on tablets/large screens.
