@@ -1,8 +1,9 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import ProtectedRoute from './components/ProtectedRoute.jsx';
-import CookieConsent from './components/CookieConsent.jsx';
 import BackToTop from './components/BackToTop.jsx';
+import CookieConsent from './components/CookieConsent.jsx';
+import LoadingPillars from './components/LoadingPillars.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
 
 const Landing = lazy(() => import('./pages/Landing.jsx'));
 const Auth = lazy(() => import('./pages/Auth.jsx'));
@@ -17,15 +18,15 @@ const Activity = lazy(() => import('./pages/Activity.jsx'));
 const Announcements = lazy(() => import('./pages/Announcements.jsx'));
 const Notifications = lazy(() => import('./pages/Notifications.jsx'));
 const Projects = lazy(() => import('./pages/Projects.jsx'));
-const Learning = lazy(() => import('./pages/Learning.jsx'));
-const CourseCertificate = lazy(() => import('./pages/CourseCertificate.jsx'));
+const Certifications = lazy(() => import('./pages/Certifications.jsx'));
+const ContactLead = lazy(() => import('./pages/ContactLead.jsx'));
 
 export default function App() {
   return (
     <Suspense
       fallback={
-        <div className="grid min-h-screen place-items-center text-sm text-steel-300" role="status">
-          Loading workspace…
+        <div className="grid min-h-screen place-items-center">
+          <LoadingPillars size="lg" label="Loading workspace…" />
         </div>
       }
     >
@@ -33,14 +34,6 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/privacy" element={<Privacy />} />
-        <Route
-          path="/learning/certificates/:courseId"
-          element={
-            <ProtectedRoute>
-              <CourseCertificate />
-            </ProtectedRoute>
-          }
-        />
 
         <Route
           path="/dashboard"
@@ -68,11 +61,21 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
-          path="/learning"
+          path="/certifications"
           element={
             <ProtectedRoute>
-              <Learning />
+              <Certifications />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/contact-lead"
+          element={
+            <ProtectedRoute>
+              <ContactLead />
             </ProtectedRoute>
           }
         />
