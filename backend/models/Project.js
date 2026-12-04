@@ -25,6 +25,11 @@ const memberSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    certificateAccess: {
+      type: String,
+      enum: ['', 'view', 'comment', 'edit'],
+      default: '',
+    },
   },
   { _id: false }
 );
@@ -58,6 +63,11 @@ const projectSchema = new mongoose.Schema(
     members: {
       type: [memberSchema],
       default: [],
+    },
+    certificateDefaultAccess: {
+      type: String,
+      enum: ['view', 'comment', 'edit'],
+      default: 'view',
     },
     legacyDataMigratedAt: {
       type: Date,
