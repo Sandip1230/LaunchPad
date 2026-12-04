@@ -1,6 +1,7 @@
 # Android build & local config
 *.iml
 .gradle/
+.kotlin/
 /local.properties
 /.idea/
 .DS_Store
